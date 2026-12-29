@@ -176,7 +176,7 @@ export function drawTrace(g, w, h, data, letter, e, n) {
   for (const t of [0, 0.5, 1, 1.5]) g.fillText(`${t} s`, x(t / 0.02), h - m.b + 14);
   g.fillStyle = INK.text;
   g.textAlign = "left";
-  g.fillText(`${data.meta.arrays[e < 96 ? 0 : 1]} array, electrode ${(e % 96) + 1}: spikes per second`, m.l, 14);
+  g.fillText(`${data.meta.arrays[e < 96 ? 0 : 1]} array, sensor ${(e % 96) + 1}: spikes per second`, m.l, 14);
 
   const path = (to) => {
     g.beginPath();

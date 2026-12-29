@@ -1,5 +1,6 @@
-import { INK, SAMPLES, fit, frames, layout, penColour, drawArrays, drawTrace, drawLetter, drawHero } from "./draw.js?v=4";
-import { buildWall, updateWall, drawWall, showChart, showNotes } from "./views.js?v=4";
+import { INK, SAMPLES, fit, frames, layout, penColour, drawArrays, drawTrace, drawLetter, drawHero } from "./draw.js?v=5";
+import { buildWall, updateWall, drawWall, showChart, showNotes } from "./views.js?v=5";
+import { initTips } from "./tips.js?v=5";
 
 const $ = (id) => document.getElementById(id);
 const GLYPH = { greaterThan: ">", comma: ",", apostrophe: "'", tilde: "~", questionMark: "?" };
@@ -76,6 +77,7 @@ async function init() {
   for (const b of document.querySelectorAll("[data-mode]")) b.onclick = () => { clearTimeout(timer); set({ mode: b.dataset.mode }); };
   buildWall(data, (c) => { const { loss, mode } = state; go(5); set({ letter: c, loss, mode }); clearTimeout(timer); });
   showNotes(data);
+  initTips(() => ({ data, state, step: step(), n: +$("time").value }));
   await document.fonts.ready;
   const at = STEPS.findIndex(([k]) => k === query.get("step"));
   go(Math.max(0, at));

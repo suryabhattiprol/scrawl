@@ -123,7 +123,7 @@ summary { cursor: pointer; font-weight: 700; }
 details p { color: var(--muted); margin-top: .4rem; font-size: .92rem; }
 
 footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .6rem 0 calc(.6rem + env(safe-area-inset-bottom)); }
-.arrow { border: 1px solid var(--line); border-radius: 8px; padding: .5rem 1.3rem; background: var(--panel); }
+.arrow { white-space: nowrap; flex: none; border: 1px solid var(--line); border-radius: 8px; padding: .5rem 1.3rem; background: var(--panel); }
 .arrow:hover { border-color: var(--signal); }
 .arrow:disabled { opacity: .25; cursor: default; }
 #hint { color: var(--muted); font-size: .82rem; text-align: center; }
@@ -144,6 +144,7 @@ footer { display: flex; align-items: center; justify-content: space-between; gap
 @media (max-width: 900px) {
   body { height: auto; min-height: 100dvh; overflow: visible; }
   #rail button span, #hint { display: none; }
+  #tipnote { font-size: .75rem; }
   #rail button { min-width: 1.6rem; }
   .say { min-height: 0; }
   #hero { flex: none; height: 62vh; }
@@ -157,3 +158,14 @@ footer { display: flex; align-items: center; justify-content: space-between; gap
   footer { position: sticky; bottom: 0; background: var(--bg); }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* description boxes */
+.foot { text-align: center; min-width: 0; }
+#tipnote { font-size: .85rem; color: var(--text); }
+#tipnote i { display: inline-grid; place-items: center; width: 1.15em; height: 1.15em; border: 1.5px solid var(--signal); color: var(--signal); border-radius: 50%; font: 700 .85em Atkinson, sans-serif; margin-right: .25em; }
+#tip { position: fixed; z-index: 10; max-width: min(20rem, calc(100vw - 16px)); padding: .6rem .75rem; background: #222e44; border: 1px solid #4a5d80; border-radius: 8px; box-shadow: 0 8px 24px #0009; pointer-events: none; font-size: .9rem; line-height: 1.4; }
+#tip b { display: block; margin-bottom: .15rem; }
+#tip span { color: #c3cee0; }
+h2, #stepno, #count, .row { cursor: help; }
+h2::after { content: "i"; display: inline-grid; place-items: center; width: 1.1em; height: 1.1em; margin-left: .4em; border: 1px solid var(--muted); border-radius: 50%; color: var(--muted); font-size: .75em; font-weight: 700; }
+#arrays, #ink, #hero { cursor: crosshair; }
