@@ -1,5 +1,5 @@
 // The last two steps: all 26 drawings at once, and the evidence.
-import { INK, SAMPLES, fit, drawLetter } from "./draw.js?v=11";
+import { INK, SAMPLES, fit, drawLetter } from "./draw.js?v=12";
 
 const $ = (id) => document.getElementById(id);
 const pc = (v) => Math.round(v * 100);

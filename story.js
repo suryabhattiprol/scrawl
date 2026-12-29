@@ -1,5 +1,5 @@
 // Graphics for the Method and Impact pages. The Method ones are drawn from the real data.
-import { INK, SAMPLES } from "./draw.js?v=11";
+import { INK, SAMPLES } from "./draw.js?v=12";
 
 const svg = (w, h, body, extra = "") => `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true" ${extra}>${body}</svg>`;
 const late = (i, step) => `style="animation-delay:${(i * step).toFixed(3)}s"`;

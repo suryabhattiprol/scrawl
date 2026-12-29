@@ -1,5 +1,5 @@
 // Small description boxes. All their text lives here.
-import { layout, heroCells } from "./draw.js?v=11";
+import { layout, heroCells } from "./draw.js?v=12";
 
 const $ = (id) => document.getElementById(id);
 const MODE = {
