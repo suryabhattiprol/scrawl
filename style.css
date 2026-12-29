@@ -178,3 +178,16 @@ footer { display: flex; align-items: center; justify-content: space-between; gap
 h2, #stepno, #count, .row { cursor: help; }
 h2::after { content: "i"; display: inline-grid; place-items: center; width: 1.1em; height: 1.1em; margin-left: .4em; border: 1px solid var(--muted); border-radius: 50%; color: var(--muted); font-size: .75em; font-weight: 700; }
 #arrays, #ink, #hero { cursor: crosshair; }
+
+/* method: six stages read left to right, then down */
+#method { display: flex; flex-direction: column; justify-content: center; gap: 1rem; overflow: auto; }
+#flow { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; counter-reset: stage; }
+#flow li { counter-increment: stage; background: #141d2c; border: 1px solid var(--line); border-radius: 10px; padding: .8rem 1rem; cursor: help; }
+#flow li:hover, #flow li:focus-visible { border-color: var(--signal); }
+#flow h2::before { content: counter(stage) ". "; color: var(--signal); }
+#flow p { color: var(--muted); }
+#flow .num { font: 700 2rem/1.2 Bricolage, sans-serif; color: var(--text); margin: .2rem 0; }
+.num span { font: 400 .9rem Atkinson, sans-serif; color: var(--muted); margin-left: .4rem; }
+#honest { display: grid; grid-template-columns: 1fr 1fr auto; gap: 1.2rem; align-items: start; border-top: 1px solid var(--line); padding-top: .8rem; color: var(--muted); font-size: .9rem; }
+#honest b { color: var(--text); }
+@media (max-width: 900px) { #method { overflow: visible; } #flow, #honest { grid-template-columns: 1fr; } #rail button { min-width: 1.35rem; } }

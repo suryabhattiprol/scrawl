@@ -1,5 +1,5 @@
 // Small description boxes. All their text lives here.
-import { layout, heroCells } from "./draw.js?v=6";
+import { layout, heroCells } from "./draw.js?v=7";
 
 const $ = (id) => document.getElementById(id);
 const MODE = {
@@ -9,7 +9,7 @@ const MODE = {
 };
 const STEPTIP = ["What the project is about.", "The raw brain activity.", "The activity turned into a drawing.",
   "What happens when sensors break.", "Tell the software which ones broke.", "Let the software practise again.",
-  "All 26 drawings side by side.", "The numbers, the method and the limits."];
+  "All 26 drawings side by side.", "The numbers and the limits.", "How the numbers were produced."];
 const HERO = [
   ["Motor cortex", "The part of the brain that plans and controls movement. The two white squares mark the implant, in the area for the hand."],
   ["Two electrode arrays", "Each is about 4 mm wide and holds 96 electrodes, 192 in all. Each electrode picks up electrical spikes from nearby brain cells."],
@@ -45,6 +45,14 @@ const RULES = [
     const { letter, loss, mode } = c.state, s = c.data.states[letter].levels[loss][mode].stroke;
     return [`Drawing of “${letter}”`, `${s.readable ? "Clear enough to tell apart." : "Not clear enough to tell apart."} Shape match ${s.r.toFixed(2)} (1.00 is perfect). Its own shape ranks ${s.rank} of 31. Click to replay.`];
   }],
+  ["[data-m]", (el) => ({
+    data: ["The recordings", "Public data from Willett and colleagues, one session. Each sensor counts spikes crossing a threshold, in 10 ms steps."],
+    prep: ["Preparing the signal", "Gaussian smoothing (30 ms) and 100 ms averages for naming; 40 ms smoothing sampled every 20 ms for drawing. Scaling is set from training data only."],
+    break: ["Simulated damage", "Each random order is nested: the sensors lost at 25% are also lost at 50%, and so on. All three situations get the same losses."],
+    three: ["The three decoders", "Unaware: broken sensors read zero. Told: they are held at their usual average. Relearned: the model is fitted again on the working sensors."],
+    name: ["Naming test", "Ridge regression on 837 single attempts, 9-fold cross-validation. The penalty is chosen inside the training data. Guessing would score about 3%."],
+    draw: ["Drawing test", "Ridge regression predicts pen speed from the average of 27 attempts, leaving one letter out. Readable: own shape in the top 3 of 31, with correlation of at least 0.60."],
+  })[el.dataset.m]],
   ["[data-pin]", (el) => ({
     implant: ["Connectors on his head", "Small sockets fixed to the skull. Wires run from them to the two sensor arrays in the surface of his brain."],
     cable: ["Cables", "They carry the electrical signals from the implant to computers that process them."],
@@ -84,7 +92,7 @@ const RULES = [
   ["#dropbtn", () => ["Another defence", "Software can also be trained from the start to expect random sensor failures."]],
   ["#notes summary", () => ["More detail", "Click to open or close."]],
   ["#rail button", (el) => [el.getAttribute("aria-label"), STEPTIP[[...el.parentNode.children].indexOf(el)]]],
-  ["#stepno", () => ["Where you are", "Eight short steps. Use the arrow keys, the bottom buttons or the bar at the top."]],
+  ["#stepno", () => ["Where you are", "Nine short steps. Use the arrow keys, the bottom buttons or the bar at the top."]],
   [".name", () => ["Scrawl", "Go back to the start."]],
 ];
 
@@ -132,7 +140,7 @@ export function initTips(context) {
     if (e.pointerType !== "touch") return;
     hide();
     const [el, make] = find(e.target);
-    if (el && (!e.target.closest("button") || e.target.closest("#guesses, .pin"))) show(el, make, e);
+    if (el && (!e.target.closest("button") || e.target.closest("#guesses, .pin, [data-m]"))) show(el, make, e);
   });
   addEventListener("focusin", (e) => {
     const [el, make] = find(e.target);
