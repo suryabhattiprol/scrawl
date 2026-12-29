@@ -1,6 +1,4 @@
-<!-- Paste each section into Devpost. Not yet submitted. Before pasting: the
-repository is private, so make it public or remove the link; add the site and
-video links under "Project materials" once they exist. -->
+<!-- Paste each section into Devpost. Not yet submitted. No demo video. -->
 
 # Scrawl: what a motor-cortex decoder loses when electrodes go silent
 
@@ -162,6 +160,7 @@ refitting adding to it and needed for most readable drawings. Neither condition 
 
 ## Project materials
 
+- Live site: https://suryabhattiprol.github.io/scrawl/
 - Code, analysis protocol and results: https://github.com/suryabhattiprol/scrawl
 - Data (CC0): https://zenodo.org/records/4695519
 
