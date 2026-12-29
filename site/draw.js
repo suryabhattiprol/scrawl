@@ -1,7 +1,7 @@
 // All canvas drawing. Every function is a pure function of (data, state, time).
 
-export const INK = { bg: "#0b0e2a", line: "#2a3070", text: "#eef0ff", muted: "#9ba3d6", signal: "#66e3ff",
-  broken: "#ff5d7a", masked: "#ffc24b", relearned: "#5ef0a0" };
+export const INK = { bg: "#0f1622", line: "#2b3850", text: "#e9eef6", muted: "#98a6bd", signal: "#6cb4f5",
+  broken: "#ee7078", masked: "#e3b261", relearned: "#59c49c" };
 export const SAMPLES = 75;          // 0..75 on the neural clock, 20 ms apart
 
 /** Colour of what the decoder writes in this state. */
@@ -50,7 +50,7 @@ function glow(g, x, y, r, colour, alpha = 1) {
     s.width = s.height = 64;
     const c = s.getContext("2d"), f = c.createRadialGradient(32, 32, 0, 32, 32, 32);
     f.addColorStop(0, colour);
-    f.addColorStop(0.3, colour + "66");
+    f.addColorStop(0.3, colour + "33");
     f.addColorStop(1, colour + "00");
     c.fillStyle = f;
     c.fillRect(0, 0, 64, 64);
@@ -116,7 +116,7 @@ export function drawArrays(g, w, h, data, s, n, out = 1, pick = null, clock = 0)
       g.globalAlpha = 1;
     } else if (gone) {
       const q = r * 0.3;
-      g.strokeStyle = s.mode === "masked" ? INK.masked : "#5c649c";
+      g.strokeStyle = s.mode === "masked" ? INK.masked : "#5d6b84";
       g.lineWidth = 1.4;
       g.globalAlpha = 0.7;
       g.beginPath();
@@ -128,9 +128,8 @@ export function drawArrays(g, w, h, data, s, n, out = 1, pick = null, clock = 0)
       const v = activity(data, s.letter, e, n);
       const colour = s.loss && s.mode === "relearned" ? INK.relearned : INK.signal;
       const k = Math.min(1, Math.sqrt(v * 1.5));
-      glow(g, x, y, r * (0.6 + 2.2 * k), colour, 0.75 * k);
+      glow(g, x, y, r * (0.6 + 1.2 * k), colour, 0.35 * k);
       dot(g, x, y, r * (0.2 + 0.5 * k), colour, 0.4 + 0.6 * k);
-      if (k > 0.75) dot(g, x, y, r * 0.22 * k, "#ffffff", k);
     }
     // a flash as each electrode goes out
     const since = out * 192 - e;
@@ -184,15 +183,14 @@ export function drawTrace(g, w, h, data, letter, e, n) {
     for (let i = 0; i <= to; i++) g[i ? "lineTo" : "moveTo"](x(i), y(vals[i]));
   };
   g.lineJoin = "round";
-  g.strokeStyle = "#66e3ff44";
+  g.strokeStyle = "#6cb4f544";
   g.lineWidth = 2;
   path(SAMPLES); g.stroke();
   const at = Math.floor(n);
   g.strokeStyle = INK.signal;
   g.lineWidth = 3;
   path(at); g.stroke();
-  glow(g, x(at), y(vals[at]), 18, INK.signal);
-  dot(g, x(at), y(vals[at]), 4, "#ffffff");
+    dot(g, x(at), y(vals[at]), 4, "#ffffff");
 }
 
 /** Draw pts up to fractional index n; slow pen movement leaves a wider line. Returns the pen tip. */
@@ -246,17 +244,13 @@ export function drawLetter(g, box, data, fr, s, n, { template = true, ghost = tr
     const p = level[other].stroke.p;
     trace(g, p, map, p.length, base * 0.8);
   }
-  const stroke = level[s.mode].stroke, pts = stroke.p, colour = dim ? "#4a5290" : penColour(s);
+  const stroke = level[s.mode].stroke, pts = stroke.p, colour = dim ? "#46587a" : penColour(s);
   const at = n - stroke.t0;
   g.strokeStyle = colour;
-  if (!dim) {
-    g.globalAlpha = 0.16;
-    trace(g, pts, map, at, base * 3);
-  }
   g.globalAlpha = 1;
   const nib = trace(g, pts, map, at, base);
   if (nib && !dim && at < pts.length - 1) {
-    glow(g, ...nib, base * 5, colour);
+    glow(g, ...nib, base * 2.5, colour, 0.6);
     dot(g, ...nib, base * 0.6, "#ffffff");
   }
 }
@@ -273,19 +267,20 @@ export function drawHero(g, w, h, data, fr, letter, n, clock, moving) {
   const size = tall ? Math.min(w * 0.8, h / 4.6) : Math.min(w / 4.7, h * 0.72);
   if (size <= 30) return;
   const at = (i) => (tall ? [w / 2, h * (i + 0.5) / 4 - 10] : [w * (i + 0.5) / 4, h / 2 - 12]);
-  const names = ["motor cortex", "192 electrodes", "decoder", "letter"];
+  const names = [["1. Brain", "he tries to write"], ["2. Sensors", "192 electrodes listen"], ["3. Software", "reads the pattern"], ["4. Letter", "drawn on screen"]];
   g.textAlign = "center";
   g.textBaseline = "top";
 
   // links with travelling signals
-  for (let i = 0; i < 3; i++) {
+  // stacked on a phone, the captions sit where the links would run
+  for (let i = 0; i < (tall ? 0 : 3); i++) {
     const [ax, ay] = at(i), [bx, by] = at(i + 1);
     const from = tall ? [ax, ay + size * 0.47] : [ax + size * 0.52, ay];
     const to = tall ? [bx, by - size * 0.47] : [bx - size * 0.52, by];
     for (let k = -2; k <= 2; k++) {
       const spread = (k * size) / 14;
       const mid = tall ? [(from[0] + to[0]) / 2 + spread * 2, (from[1] + to[1]) / 2] : [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2 + spread * 2];
-      g.strokeStyle = "#2a3070";
+      g.strokeStyle = "#2b3850";
       g.lineWidth = 1;
       g.beginPath();
       g.moveTo(...from);
@@ -304,9 +299,9 @@ export function drawHero(g, w, h, data, fr, letter, n, clock, moving) {
   g.save();
   g.translate(x0 - size / 2, y0 - 36 * s);
   g.scale(s, s);
-  g.fillStyle = "#1a2057";
+  g.fillStyle = "#1d293d";
   g.fill(new Path2D(BRAIN));
-  g.strokeStyle = "#8b95e8";
+  g.strokeStyle = "#7f93b5";
   g.lineWidth = 1.2;
   g.lineCap = "round";
   g.stroke(new Path2D(BRAIN));
@@ -346,17 +341,21 @@ export function drawHero(g, w, h, data, fr, letter, n, clock, moving) {
         g.globalAlpha = 1;
       }
   cols.forEach((count, c) => {
-    for (let r = 0; r < count; r++) dot(g, ...node(c, r), size * 0.028, "#c9ceff");
+    for (let r = 0; r < count; r++) dot(g, ...node(c, r), size * 0.028, "#b8c6de");
   });
 
   const [x3, y3] = at(3);
   drawLetter(g, [x3 - size / 2, y3 - size / 2, size, size], data, fr, { letter, loss: 0, mode: "masked" }, n,
     { template: false });
 
-  g.fillStyle = INK.muted;
-  g.font = `${Math.max(11, Math.min(15, size / 14))}px Atkinson, sans-serif`;
-  names.forEach((name, i) => {
-    const [x, y] = at(i);
-    g.fillText(name, x, y + size * 0.42);
+  const fs = Math.max(12, Math.min(16, size / 13));
+  names.forEach(([title, note], i) => {
+    const [x, y] = at(i), top = y + size * (tall ? 0.37 : 0.44);
+    g.fillStyle = INK.text;
+    g.font = `600 ${fs}px Atkinson, sans-serif`;
+    g.fillText(title, x, top);
+    g.fillStyle = INK.muted;
+    g.font = `${fs - 1}px Atkinson, sans-serif`;
+    g.fillText(note, x, top + fs * 1.35);
   });
 }

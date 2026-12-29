@@ -1,21 +1,21 @@
-import { INK, SAMPLES, fit, frames, layout, penColour, drawArrays, drawTrace, drawLetter, drawHero } from "./draw.js?v=2";
-import { buildWall, updateWall, drawWall, showChart, showNotes } from "./views.js?v=2";
+import { INK, SAMPLES, fit, frames, layout, penColour, drawArrays, drawTrace, drawLetter, drawHero } from "./draw.js?v=4";
+import { buildWall, updateWall, drawWall, showChart, showNotes } from "./views.js?v=4";
 
 const $ = (id) => document.getElementById(id);
 const GLYPH = { greaterThan: ">", comma: ",", apostrophe: "'", tilde: "~", questionMark: "?" };
 const LEVELS = [0, 25, 50, 75, 85, 95];
 const MODES = ["broken", "masked", "relearned"];
-const STEPS = [["intro", "Intro"], ["signals", "Signals"], ["write", "Writing"], ["damage", "Damage"],
-  ["tell", "Tell it"], ["retrain", "Retrain"], ["wall", "A to Z"], ["evidence", "Evidence"]];
+const STEPS = [["intro", "Start"], ["signals", "Signals"], ["write", "Writing"], ["damage", "Damage"],
+  ["tell", "Warn it"], ["retrain", "Relearn"], ["wall", "All letters"], ["evidence", "Results"]];
 const HINTS = {
-  intro: "Arrow keys move between steps",
-  signals: "Point at or tap any electrode to hear it out. Type a letter to change it",
-  write: "Drag the slider to move through time",
-  damage: "Up and down arrows change how many are lost",
-  tell: "Switch between the two decoders",
-  retrain: "Compare all three",
+  intro: "Use the arrow keys or the Next button",
+  signals: "Point at or tap any sensor to see its signal",
+  write: "Drag the slider to replay the letter slowly",
+  damage: "Try breaking more or fewer sensors",
+  tell: "Click the choices to compare",
+  retrain: "Click the choices to compare",
   wall: "Click a drawing to open it",
-  evidence: "Point at the chart",
+  evidence: "Point at the chart to read a value",
 };
 const SAMPLE_MS = 34, HOLD_MS = 1400;
 
@@ -140,35 +140,35 @@ function copy() {
   // only claim it when retraining adds more readable drawings than telling does
   const drawsMore = () => med("relearned") - med("masked") > med("masked") - med("broken");
   switch (step()) {
-    case "intro": return ["His hand can’t move. His brain still tries to write.",
-      "An implant records a paralysed man attempting handwriting, and software turns the signals into letters. What happens when the implant starts to fail?"];
-    case "signals": return [`He tries to write “${letter}”. ${total} electrodes listen.`,
-      "Each one picks up nearby neurons firing. Brighter means firing more."];
-    case "write": return ["A decoder turns the firing into pen movement.",
-      "Dotted: the template he was asked to write. Bright: what was decoded from his brain."];
+    case "intro": return ["Turning brain signals into handwriting",
+      "He is paralysed and cannot move his hand. Sensors in his brain pick up what happens when he tries to write, and software turns it into letters. What if some sensors break?"];
+    case "signals": return [`He tries to write “${letter}”. ${total} sensors listen.`,
+      "Each sensor (an electrode) picks up nearby brain cells firing. A bigger dot means more firing."];
+    case "write": return ["Software turns those signals into pen strokes.",
+      "The dotted line is the shape he was asked to write. The solid line is what the software read from his brain."];
     case "damage": {
-      if (!loss) return ["Now break the implant.", `Electrodes can fail over time. Here we switch them off ourselves.`];
+      if (!loss) return ["Now break some sensors.", "Real sensors can fail over time. Here we switch them off ourselves."];
       const all = data.states[letter].levels[loss].broken.guesses;
       const truth = data.meta.characters.indexOf(letter), same = common[loss];
-      return [`${lost} of ${total} electrodes are dead, and the decoder isn’t told.`,
-        same === undefined ? "It keeps listening to them and reads zeros."
-          : same === truth ? `Across all letters it mostly answers “${letter}”, so ${all.find(([i]) => i === truth)?.[1]} of ${n} here is not skill.`
-          : `It reads zeros. Across all letters it mostly answers “${data.meta.characters[same]}”.`];
+      return [`${lost} of ${total} sensors break, and the software doesn’t know.`,
+        same === undefined ? "It still listens to the broken ones, which now send nothing."
+          : same === truth ? `Whatever the letter, it mostly answers “${letter}”, so getting ${all.find(([i]) => i === truth)?.[1]} of ${n} right here is not skill.`
+          : `It still listens to the broken ones. Whatever the letter, it mostly answers “${data.meta.characters[same]}”.`];
     }
     case "tell":
-      if (!loss) return ["Nothing is broken yet.", "Choose how many electrodes to lose."];
-      if (mode === "broken") return ["What if the decoder knew which ones died?", "Same damage, same decoder."];
-      if (mode === "masked") return [`Just telling it: naming goes from ${pct("broken")}% to ${pct("masked")}%.`,
-        `Nothing is retrained. All ${total} electrodes scored ${full}%.`];
-      return [`Retrained on the survivors: ${pct("relearned")}%.`, "It learns again from the electrodes that are left."];
+      if (!loss) return ["Nothing is broken yet.", "Choose how many sensors to break."];
+      if (mode === "broken") return ["What if the software knew which sensors broke?", "Same damage, same software."];
+      if (mode === "masked") return [`Just telling it raises correct letters from ${pct("broken")}% to ${pct("masked")}%.`,
+        `It ignores the broken sensors and learns nothing new. With no damage it scored ${full}%.`];
+      return [`After relearning: ${pct("relearned")}% correct.`, "It practised again using only the working sensors."];
     case "retrain":
-      if (!loss) return ["Nothing is broken yet.", "Choose how many electrodes to lose."];
-      if (mode === "relearned") return [`Retraining takes naming to ${pct("relearned")}%${drawsMore() ? ", and helps drawing far more" : ""}.`,
-        "It needs new practice where the intended letter is known."];
-      return ["Now let it learn again from the survivors.", `${total - lost} electrodes are left.`];
-    case "wall": return ["All 26 letters, side by side.", "A lit box means the drawing can be told apart from the other characters."];
-    default: return ["Knowing what broke wins back most naming. Drawing mostly needs retraining.",
-      "Share of single attempts named correctly, as electrodes are lost."];
+      if (!loss) return ["Nothing is broken yet.", "Choose how many sensors to break."];
+      if (mode === "relearned") return [`Relearning raises correct letters to ${pct("relearned")}%${drawsMore() ? ", and helps the drawing far more" : ""}.`,
+        "The catch: it needs new practice where the intended letter is known."];
+      return ["Now let the software relearn.", `It practises again using the ${total - lost} sensors that still work.`];
+    case "wall": return ["Which letters can still be read?", "A highlighted box means the drawing is clear enough to tell apart from other characters."];
+    default: return ["Knowing what broke recovers most of the guessing. Clear drawings mostly need relearning.",
+      "Letters guessed correctly as more sensors break. Higher is better."];
   }
 }
 
@@ -181,6 +181,7 @@ function render() {
   const [head, sub] = copy();
   $("headline").textContent = head;
   $("sub").textContent = sub;
+  $("stepno").textContent = `Step ${state.step + 1} of ${STEPS.length}`;
   [...$("rail").children].forEach((b, i) => {
     b.classList.toggle("done", i < state.step);
     if (i === state.step) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
@@ -194,18 +195,19 @@ function render() {
   if (view !== "lab") return;
 
   for (const b of $("letters").children) b.setAttribute("aria-current", b.dataset.c === letter);
-  $("arraycap").textContent = !loss ? "Dot size: how often neurons near that electrode fire right now"
-    : mode === "broken" ? "Red rings: dead, but still read as zero"
-    : mode === "masked" ? "Amber crosses: dead and ignored" : "Green: the survivors it learned from";
+  $("arraycap").textContent = !loss ? "Bigger dot: more brain activity right now"
+    : mode === "broken" ? "Red rings: broken, but the software still listens"
+    : mode === "masked" ? "Yellow crosses: broken and ignored" : "Green dots: the working sensors it relearned from";
   const swatch = (colour, text, style = "solid") => `<span><i style="border-top:3px ${style} ${colour}"></i>${text}</span>`;
-  const names = { broken: "not told", masked: "told", relearned: "retrained" };
-  let legend = swatch(penColour(state), loss ? `decoded, ${names[mode]}` : "decoded");
+  const names = { broken: "software unaware", masked: "software told", relearned: "after relearning" };
+  let legend = swatch(penColour(state), loss ? names[mode] : "read from his brain");
   if (loss && mode !== "broken") {
     const g = mode === "masked" ? "broken" : "masked";
     legend += swatch(INK[g] + "66", names[g]);
   }
-  $("legend").innerHTML = key === "signals" ? "Average of 27 attempts, from the go cue"
-    : legend + swatch(INK.muted, "template", "dotted");
+  $("papertitle").textContent = key === "signals" ? "One sensor over time" : "What the software draws";
+  $("legend").innerHTML = key === "signals" ? "Averaged over 27 tries, starting when he was told to write"
+    : legend + swatch(INK.muted, "shape he was asked to write", "dotted");
 
   const n = data.meta.attempts_per_character, truth = data.meta.characters.indexOf(letter);
   const all = data.states[letter].levels[loss][mode].guesses;
@@ -221,22 +223,22 @@ function render() {
 function renderScore(loss, mode) {
   const ev = data.evidence, pct = (m, l) => Math.round(ev.accuracy[m][l].mean * 100);
   const full = pct("masked", 0), rows = $("rows");
-  const names = ["not told", "told", "retrained"];
+  const names = ["Software unaware", "Software told", "After relearning"];
   if (!rows.children.length) rows.innerHTML = MODES.map((m) =>
-    `<div class="row"><div class="track"><i style="background:${INK[m]};width:0"></i><em></em></div><output></output></div>`).join("");
+    `<div class="row"><span></span><div class="track"><i style="background:${INK[m]};width:0"></i><em></em></div><output></output></div>`).join("");
   [...rows.children].forEach((row, k) => {
     const on = loss ? k <= MODES.indexOf(mode) : k === 0;
     const v = loss ? pct(MODES[k], loss) : full;
     row.hidden = !loss && k > 0;
+    row.querySelector("span").textContent = loss ? names[k] : "All sensors working";
     row.className = `row${on ? "" : " off"}${k === MODES.indexOf(mode) || !loss ? " now" : ""}`;
     const bar = row.querySelector("i");
     bar.style.background = loss ? INK[MODES[k]] : INK.signal;
     bar.style.width = on ? `${v}%` : "0";
     row.querySelector("em").style.left = `${full}%`;
     row.querySelector("output").textContent = on ? `${v}%` : "?";
-    row.setAttribute("aria-label", loss ? `${names[k]}: ${on ? v + "%" : "not shown yet"}` : `all electrodes: ${v}%`);
+    row.setAttribute("aria-label", loss ? `${names[k]}: ${on ? v + "%" : "not shown yet"}` : `all sensors: ${v}%`);
   });
-  $("mtitle").textContent = `Single attempts named correctly. White mark: all electrodes, ${full}%`;
 }
 
 function tick(now) {
