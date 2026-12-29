@@ -114,4 +114,5 @@ The optional warped-data comparison is not part of this run.
 
 ## Changes after this commit
 
-None.
+- Before the first run: the channel count at 85% loss was corrected from 162 to
+  163 (arithmetic slip; the code rounds 163.2).
