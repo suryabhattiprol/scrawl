@@ -128,10 +128,11 @@ shuffling within folds, run afterwards, averages 3.3%.
 
 ## What is original
 
-The project is an interactive, single-screen view of one question: the electrode
-arrays in their true geometry beside a letter being drawn, where a visitor
-silences channels, then masks them, then relearns, and sees which step earned
-which gain. We found no public electrode-loss demo on this dataset. The question
+The project is an interactive, step-by-step view of one question. A visitor sees
+where the implant sits, inspects single electrodes, watches a letter being
+decoded, silences electrodes, then masks them, then relearns, compares all 26
+letters side by side, and ends on the evidence.
+We found no public electrode-loss demo on this dataset. The question
 itself is not new: Vasko et al. (2022) found, in another participant and task,
 that masking corrupted channels, combined with unsupervised weight updates,
 recovered most of the accuracy

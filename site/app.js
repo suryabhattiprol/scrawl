@@ -1,21 +1,31 @@
-import { drawArrays, drawInk, frames, penColour, INK } from "./draw.js";
-import { showEvidence } from "./evidence.js";
+import { INK, SAMPLES, fit, frames, layout, penColour, drawArrays, drawTrace, drawLetter, drawHero } from "./draw.js";
+import { buildWall, updateWall, drawWall, showChart, showNotes } from "./views.js";
 
 const $ = (id) => document.getElementById(id);
 const GLYPH = { greaterThan: ">", comma: ",", apostrophe: "'", tilde: "~", questionMark: "?" };
 const LEVELS = [0, 25, 50, 75, 85, 95];
 const MODES = ["broken", "masked", "relearned"];
-const ROWS = [["broken", "Dead, not told"], ["masked", "Told which are dead"], ["relearned", "Retrained on the rest"]];
-const SAMPLE_MS = 40;     // 20 ms of recording shown in 40 ms: half speed
-const HOLD_MS = 1600;
+const STEPS = [["intro", "Intro"], ["signals", "Signals"], ["write", "Writing"], ["damage", "Damage"],
+  ["tell", "Tell it"], ["retrain", "Retrain"], ["wall", "A to Z"], ["evidence", "Evidence"]];
+const HINTS = {
+  intro: "Arrow keys move between steps",
+  signals: "Point at or tap any electrode to hear it out. Type a letter to change it",
+  write: "Drag the slider to move through time",
+  damage: "Up and down arrows change how many are lost",
+  tell: "Switch between the two decoders",
+  retrain: "Compare all three",
+  wall: "Click a drawing to open it",
+  evidence: "Point at the chart",
+};
+const SAMPLE_MS = 34, HOLD_MS = 1400;
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const query = new URLSearchParams(location.search);
 const data = {};
 const common = {};   // per loss level: what the untold decoder answers most
-let fr, start = 0, silencedAt = 0;
-let frozen = query.has("t") ? Math.max(0, Math.min(75, +query.get("t") / 0.02 || 0)) : null;
-const state = { letter: "c", from: 0, loss: 0, mode: "masked", view: "stage" };
+let fr, start = 0, silencedAt = 0, timer = 0, paused = null;
+const state = { step: 0, letter: "c", from: 0, loss: 0, mode: "masked", pick: 0 };
+const step = () => STEPS[state.step][0];
 
 const load = (f) => fetch(`data/${f}.json`).then((r) => {
   if (!r.ok) throw new Error(`${f}.json: ${r.status}`);
@@ -24,7 +34,7 @@ const load = (f) => fetch(`data/${f}.json`).then((r) => {
 
 async function init() {
   const [meta, states, activity, evidence] = await Promise.all(["meta", "states", "activity", "evidence"].map(load));
-  data.meta = meta; data.states = states; data.evidence = evidence;
+  Object.assign(data, { meta, states, evidence, vmax: activity.vmax });
   data.activity = Object.fromEntries(Object.entries(activity.letters).map(
     ([c, b]) => [c, Uint8Array.from(atob(b), (x) => x.charCodeAt(0))]));
   fr = frames(data);
@@ -35,13 +45,10 @@ async function init() {
     const [i, top] = Object.entries(sum).sort((p, q) => q[1] - p[1])[0];
     if (top * 2 > meta.letters.length * meta.attempts_per_character) common[l] = +i;
   }
-
   state.letter = meta.letters.includes(query.get("letter")) ? query.get("letter") : meta.demo_order[0];
-  if (LEVELS.includes(+query.get("loss"))) state.loss = +query.get("loss");
-  state.mode = MODES.includes(query.get("mode")) ? query.get("mode") : state.loss ? "broken" : "masked";
-  if (query.get("view") === "evidence") state.view = "evidence";
+  state.pick = loudest(state.letter);
 
-  for (const c of meta.demo_order) {
+  for (const c of meta.letters) {
     const b = document.createElement("button");
     b.textContent = c;
     b.dataset.c = c;
@@ -50,198 +57,252 @@ async function init() {
       b.title = "Drawing not readable, even with all electrodes";
     }
     b.onclick = () => set({ letter: c });
-    $("alphabet").append(b);
+    $("letters").append(b);
   }
+  STEPS.forEach(([, name], i) => {
+    const b = document.createElement("button");
+    b.innerHTML = `<i></i><span>${name}</span>`;
+    b.setAttribute("aria-label", name);
+    b.onclick = () => go(i);
+    $("rail").append(b);
+  });
+  for (const id of ["levels", "walllevels"]) for (const l of LEVELS) {
+    const b = document.createElement("button");
+    b.textContent = `${l}%`;
+    b.dataset.loss = l;
+    b.onclick = () => { clearTimeout(timer); set({ loss: l }); };
+    $(id).append(b);
+  }
+  for (const b of document.querySelectorAll("[data-mode]")) b.onclick = () => { clearTimeout(timer); set({ mode: b.dataset.mode }); };
+  buildWall(data, (c) => { const { loss, mode } = state; go(5); set({ letter: c, loss, mode }); clearTimeout(timer); });
+  showNotes(data);
   await document.fonts.ready;
-  set({});
+  const at = STEPS.findIndex(([k]) => k === query.get("step"));
+  go(Math.max(0, at));
+  if (query.has("loss") || query.has("mode")) {
+    clearTimeout(timer);
+    set({ loss: LEVELS.includes(+query.get("loss")) ? +query.get("loss") : state.loss,
+      mode: MODES.includes(query.get("mode")) ? query.get("mode") : state.mode });
+  }
   requestAnimationFrame(tick);
+}
+
+/** Move to a step, with the small demonstration each one opens on. */
+function go(i) {
+  clearTimeout(timer);
+  state.step = Math.max(0, Math.min(STEPS.length - 1, i));
+  paused = null;
+  const key = step(), later = (ms, change) => { timer = setTimeout(() => set(change), ms); };
+  const lost = state.loss || 75;
+  if (key === "signals" || key === "write" || key === "intro") set({ loss: 0, mode: "masked" });
+  else if (key === "damage") { set({ loss: 0, mode: "broken" }); later(1100, { loss: 75 }); }
+  else if (key === "tell") { set({ loss: lost, mode: "broken" }); later(1900, { mode: "masked" }); }
+  else if (key === "retrain") { set({ loss: lost, mode: "masked" }); later(1900, { mode: "relearned" }); }
+  else if (key === "wall") { set({ loss: lost, mode: "broken" }); later(2200, { mode: "relearned" }); }
+  else set({});
+  $("hint").textContent = HINTS[key];
+  document.querySelector(".say").classList.remove("swap");
+  void document.body.offsetWidth;
+  document.querySelector(".say").classList.add("swap");
+  if (key === "evidence") showChart(data, !still.matches);
+  scrollTo(0, 0);
 }
 
 function set(change) {
   if (change.loss !== undefined && change.loss !== state.loss) {
     silencedAt = performance.now();
-    state.from = state.loss;   // electrodes already dead here do not fade again
+    state.from = state.loss;   // electrodes already dead here do not flash again
   }
   Object.assign(state, change);
+  if (step() === "signals" && change.letter) state.pick = loudest(state.letter);
   start = performance.now();
-  if (Object.keys(change).length) frozen = null;
   render();
 }
 
-const loseTo = (loss) => set({ loss, mode: loss ? "broken" : "masked", view: "stage" });
-const stepLoss = (d) => loseTo(LEVELS[Math.max(0, Math.min(LEVELS.length - 1, LEVELS.indexOf(state.loss) + d))]);
-const stepLetter = (d) => {
-  const o = data.meta.demo_order;
-  set({ letter: o[(o.indexOf(state.letter) + d + o.length) % o.length] });
+const loudest = (letter) => {
+  const a = data.activity[letter];
+  let best = 0, top = -1;
+  for (let e = 0; e < 192; e++) {
+    let lo = 255, hi = 0;
+    for (let i = 0; i <= SAMPLES; i++) { lo = Math.min(lo, a[i * 192 + e]); hi = Math.max(hi, a[i * 192 + e]); }
+    if (hi - lo > top) { top = hi - lo; best = e; }
+  }
+  return best;
 };
-// M and R act on lost electrodes; with none lost yet they lose 75% first.
-const mask = () => set({ loss: state.loss || 75, mode: state.loss && state.mode === "masked" ? "broken" : "masked", view: "stage" });
-const relearn = () => set({ loss: state.loss || 75, mode: state.loss && state.mode === "relearned" ? "masked" : "relearned", view: "stage" });
-const toggleEvidence = () => set({ view: state.view === "stage" ? "evidence" : "stage" });
-const next = () => (!state.loss ? loseTo(75) : state.mode === "broken" ? mask() : state.mode === "masked" ? relearn() : loseTo(0));
+
+function copy() {
+  const { letter, loss, mode } = state, ev = data.evidence, total = data.meta.electrodes.length;
+  const lost = ev.channels_lost[ev.levels_percent.indexOf(loss)];
+  const pct = (m) => Math.round(ev.accuracy[m][loss].mean * 100);
+  const full = Math.round(ev.accuracy.masked[0].mean * 100);
+  const n = data.meta.attempts_per_character;
+  const med = (m) => ev.readable.by_condition[m][loss].readable_letters_median;
+  // only claim it when retraining adds more readable drawings than telling does
+  const drawsMore = () => med("relearned") - med("masked") > med("masked") - med("broken");
+  switch (step()) {
+    case "intro": return ["His hand can’t move. His brain still tries to write.",
+      "An implant records a paralysed man attempting handwriting, and software turns the signals into letters. What happens when the implant starts to fail?"];
+    case "signals": return [`He tries to write “${letter}”. ${total} electrodes listen.`,
+      "Each one picks up nearby neurons firing. Brighter means firing more."];
+    case "write": return ["A decoder turns the firing into pen movement.",
+      "Dotted: the template he was asked to write. Bright: what was decoded from his brain."];
+    case "damage": {
+      if (!loss) return ["Now break the implant.", `Electrodes can fail over time. Here we switch them off ourselves.`];
+      const all = data.states[letter].levels[loss].broken.guesses;
+      const truth = data.meta.characters.indexOf(letter), same = common[loss];
+      return [`${lost} of ${total} electrodes are dead, and the decoder isn’t told.`,
+        same === undefined ? "It keeps listening to them and reads zeros."
+          : same === truth ? `Across all letters it mostly answers “${letter}”, so ${all.find(([i]) => i === truth)?.[1]} of ${n} here is not skill.`
+          : `It reads zeros. Across all letters it mostly answers “${data.meta.characters[same]}”.`];
+    }
+    case "tell":
+      if (!loss) return ["Nothing is broken yet.", "Choose how many electrodes to lose."];
+      if (mode === "broken") return ["What if the decoder knew which ones died?", "Same damage, same decoder."];
+      if (mode === "masked") return [`Just telling it: naming goes from ${pct("broken")}% to ${pct("masked")}%.`,
+        `Nothing is retrained. All ${total} electrodes scored ${full}%.`];
+      return [`Retrained on the survivors: ${pct("relearned")}%.`, "It learns again from the electrodes that are left."];
+    case "retrain":
+      if (!loss) return ["Nothing is broken yet.", "Choose how many electrodes to lose."];
+      if (mode === "relearned") return [`Retraining takes naming to ${pct("relearned")}%${drawsMore() ? ", and helps drawing far more" : ""}.`,
+        "It needs new practice where the intended letter is known."];
+      return ["Now let it learn again from the survivors.", `${total - lost} electrodes are left.`];
+    case "wall": return ["All 26 letters, side by side.", "A lit box means the drawing can be told apart from the other characters."];
+    default: return ["Knowing what broke wins back most naming. Drawing mostly needs retraining.",
+      "Share of single attempts named correctly, as electrodes are lost."];
+  }
+}
 
 function render() {
-  const { letter, loss, mode, view } = state;
-  $("stage").hidden = view !== "stage";
-  $("evidence").hidden = view !== "evidence";
-  $("evbtn").hidden = view === "evidence";
-  if (view === "evidence") return showEvidence(data);
+  const { letter, loss, mode } = state, key = step();
+  document.body.dataset.step = key;
+  const view = key === "intro" || key === "wall" || key === "evidence" ? key : "lab";
+  for (const id of ["intro", "lab", "wall", "evidence"]) $(id).hidden = id !== view;
 
-  const ev = data.evidence, li = ev.levels_percent.indexOf(loss);
-  const lost = ev.channels_lost[li], total = data.meta.electrodes.length;
-  const pct = (m, l = loss) => Math.round(ev.accuracy[m][l].mean * 100);
-  const full = pct("masked", 0);
-
-  const med = (m) => ev.readable.by_condition[m][loss].readable_letters_median;
-  // drawings need retraining when it adds more readable letters than telling does
-  const drawings = loss && med("relearned") - med("masked") > med("masked") - med("broken");
-  const truth = data.meta.characters.indexOf(letter);
-  const all = data.states[letter].levels[loss][mode].guesses;
-  const n = data.meta.attempts_per_character;
-
-  let head, sub;
-  if (!loss) {
-    head = `A paralysed man tried to write “${letter}”. A decoder draws it from his brain activity.`;
-    sub = `${total} electrodes in his motor cortex. Now take some away.`;
-  } else if (mode === "broken") {
-    head = `${lost} of ${total} electrodes die, and nobody tells the decoder.`;
-    const same = common[loss];
-    const hits = all.find(([i]) => i === truth)?.[1];
-    sub = same === undefined ? "It goes on listening to them and reads zeros."
-      : same === truth ? `Across all letters it mostly answers “${letter}”, so ${hits} of ${n} here is not skill.`
-      : `It reads zeros. Across all letters it mostly answers “${data.meta.characters[same]}”.`;
-  } else if (mode === "masked") {
-    const back = (pct("masked") - pct("broken")) / (full - pct("broken"));
-    head = "Now it is told which electrodes are dead.";
-    sub = `Same decoder. Naming gets ${back > 0.5 ? "most" : "only part"} of its loss back.`
-      + (drawings ? " Readable drawings mostly need retraining." : "");
-  } else {
-    const gain = pct("relearned") - pct("masked");
-    head = `For naming, retraining on the ${total - lost} survivors adds ${gain < 2 ? "almost nothing" : gain < 20 ? "a little more" : "more"}.`;
-    sub = (drawings ? "Drawings need it far more. " : "") + "It needs attempts where the intended letter is known.";
-  }
+  const [head, sub] = copy();
   $("headline").textContent = head;
   $("sub").textContent = sub;
+  [...$("rail").children].forEach((b, i) => {
+    b.classList.toggle("done", i < state.step);
+    if (i === state.step) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+  });
+  $("prev").disabled = state.step === 0;
+  $("next").disabled = state.step === STEPS.length - 1;
+  $("nextname").textContent = STEPS[state.step + 1]?.[1] ?? "End";
+  for (const b of document.querySelectorAll("[data-loss]")) b.setAttribute("aria-pressed", +b.dataset.loss === loss);
+  for (const b of document.querySelectorAll("[data-mode]")) b.setAttribute("aria-pressed", !!loss && b.dataset.mode === mode);
+  if (view === "wall") return updateWall(data, state);
+  if (view !== "lab") return;
 
-  $("arraycap").textContent = !loss ? `Dot size: recorded activity at this instant, averaged over ${n} attempts`
-    : mode === "broken" ? "Red rings: dead, still being read as zero"
-    : mode === "masked" ? "Crosses: dead and ignored" : "Crosses: dead. Green: what it relearned from";
-
-  const key = (colour, text, dashed) => `<span><i style="border-top-color:${colour};${dashed ? "border-top-style:dotted" : ""}"></i>${text}</span>`;
+  for (const b of $("letters").children) b.setAttribute("aria-current", b.dataset.c === letter);
+  $("arraycap").textContent = !loss ? "Dot size: how often neurons near that electrode fire right now"
+    : mode === "broken" ? "Red rings: dead, but still read as zero"
+    : mode === "masked" ? "Amber crosses: dead and ignored" : "Green: the survivors it learned from";
+  const swatch = (colour, text, style = "solid") => `<span><i style="border-top:3px ${style} ${colour}"></i>${text}</span>`;
   const names = { broken: "not told", masked: "told", relearned: "retrained" };
-  let legend = key(penColour(state), loss ? `decoded, ${names[mode]}` : "decoded");
+  let legend = swatch(penColour(state), loss ? `decoded, ${names[mode]}` : "decoded");
   if (loss && mode !== "broken") {
     const g = mode === "masked" ? "broken" : "masked";
-    legend += key(INK[g] + "66", names[g]);
+    legend += swatch(INK[g] + "66", names[g]);
   }
-  $("legend").innerHTML = legend + key(INK.pencil, "traced template", true);
+  $("legend").innerHTML = key === "signals" ? "Average of 27 attempts, from the go cue"
+    : legend + swatch(INK.muted, "template", "dotted");
 
+  const n = data.meta.attempts_per_character, truth = data.meta.characters.indexOf(letter);
+  const all = data.states[letter].levels[loss][mode].guesses;
   const shown = all.slice(0, 3);
   if (!shown.some(([i]) => i === truth)) shown[shown.length < 3 ? shown.length : 2] = all.find(([i]) => i === truth) || [truth, 0];
   $("guesses").innerHTML = shown.map(([i, count]) => {
     const ch = data.meta.characters[i];
-    return `<li class="${i === truth ? "right" : ""}" aria-label="${ch}: ${count} of ${n} attempts"><b>${GLYPH[ch] ?? ch}</b>
-      <span class="ticks">${Array.from({ length: n }, (_, k) => `<i class="${k < count ? "on" : ""}"></i>`).join("")}</span>
-      <span>${count} of ${n}</span></li>`;
+    return `<li class="${i === truth ? "right" : ""}" aria-label="${ch}: ${count} of ${n}"><i style="height:${count / n * 100}%"></i><b>${GLYPH[ch] ?? ch}</b><span>${count}</span></li>`;
   }).join("");
-
-  renderMeasure(pct, full, loss, mode, lost, total);
-
-  $("lossout").textContent = `${loss}% lost`;
-  $("less").disabled = loss === 0;
-  $("more").disabled = loss === LEVELS.at(-1);
-  $("break").innerHTML = loss ? `Not told <kbd>&#8593;&#8595;</kbd>` : `Silence 75% <kbd>&#8593;&#8595;</kbd>`;
-  const pressed = { break: loss && mode === "broken", mask: loss && mode === "masked", relearn: loss && mode === "relearned" };
-  const nextId = !loss ? "break" : mode === "broken" ? "mask" : mode === "masked" ? "relearn" : null;
-  for (const id of Object.keys(pressed)) {
-    $(id).setAttribute("aria-pressed", !!pressed[id]);
-    $(id).classList.toggle("next", id === nextId);
-  }
-  for (const b of $("alphabet").children) b.setAttribute("aria-current", b.dataset.c === letter);
+  renderScore(loss, mode);
 }
 
-function renderMeasure(pct, full, loss, mode, lost, total) {
-  const at = MODES.indexOf(mode);
-  const rows = loss ? ROWS : [["ink", `All ${total} working`]];
-  if ($("rows").children.length !== rows.length) {
-    $("rows").innerHTML = rows.map(() => `<div class="row"><span></span><div class="track"><i></i><i></i><div class="full"></div><em class="gain"></em></div><output></output></div>`).join("");
-  }
-  rows.forEach(([m, name], k) => {
-    const row = $("rows").children[k], [base, add] = row.querySelectorAll("i"), gain = row.querySelector(".gain");
-    const on = !loss || k <= at;
-    const v = loss ? pct(m) : full;
-    const prev = loss && k ? pct(ROWS[k - 1][0]) : 0;
-    row.className = `row${on ? "" : " off"}${loss && k === at ? " now" : ""}`;
-    row.querySelector("span").textContent = name;
-    row.querySelector("output").textContent = on ? `${v}%` : ["", "M", "R"][k];
-    const colour = INK[m];
-    // pale: what was already there; solid: what this step adds
-    base.style.cssText = `left:0;width:${k ? Math.min(prev, v) : v}%;background:${colour};opacity:${k ? 0.25 : 1}`;
-    add.style.cssText = `left:${prev}%;width:${k ? Math.max(0, v - prev) : 0}%;background:${colour}`;
-    row.querySelector(".full").style.left = `${full}%`;
-    gain.textContent = on && k ? `+${v - prev}` : "";
-    gain.style.left = `calc(${Math.max(v, prev)}% + .5em)`;
-    gain.style.color = colour;
-    // keep the gain clear of the dashed line
-    if (Math.max(v, prev) > full - 14) gain.style.left = `calc(${full}% + .4em)`;
+function renderScore(loss, mode) {
+  const ev = data.evidence, pct = (m, l) => Math.round(ev.accuracy[m][l].mean * 100);
+  const full = pct("masked", 0), rows = $("rows");
+  const names = ["not told", "told", "retrained"];
+  if (!rows.children.length) rows.innerHTML = MODES.map((m) =>
+    `<div class="row"><div class="track"><i style="background:${INK[m]};width:0"></i><em></em></div><output></output></div>`).join("");
+  [...rows.children].forEach((row, k) => {
+    const on = loss ? k <= MODES.indexOf(mode) : k === 0;
+    const v = loss ? pct(MODES[k], loss) : full;
+    row.hidden = !loss && k > 0;
+    row.className = `row${on ? "" : " off"}${k === MODES.indexOf(mode) || !loss ? " now" : ""}`;
+    const bar = row.querySelector("i");
+    bar.style.background = loss ? INK[MODES[k]] : INK.signal;
+    bar.style.width = on ? `${v}%` : "0";
+    row.querySelector("em").style.left = `${full}%`;
+    row.querySelector("output").textContent = on ? `${v}%` : "?";
+    row.setAttribute("aria-label", loss ? `${names[k]}: ${on ? v + "%" : "not shown yet"}` : `all electrodes: ${v}%`);
   });
-  $("mtitle").textContent = loss
-    ? `Single attempts named correctly with ${lost} electrodes dead`
-    : "Single attempts named correctly";
-  $("mnote").textContent = `${loss ? "Mean of 30 random losses. " : ""}Dashed line: all electrodes, ${full}%. Guessing: 3%.`;
-}
-
-function fit(canvas) {
-  const w = canvas.clientWidth, h = canvas.clientHeight, d = Math.min(2, devicePixelRatio || 1);
-  if (canvas.width !== Math.round(w * d) || canvas.height !== Math.round(h * d)) {
-    canvas.width = Math.round(w * d);
-    canvas.height = Math.round(h * d);
-  }
-  const g = canvas.getContext("2d");
-  g.setTransform(d, 0, 0, d, 0, 0);
-  return [g, w, h];
-}
-
-function frame(n, out) {
-  drawArrays(...fit($("arrays")), data, state, n, out);
-  drawInk(...fit($("ink")), data, fr, state, n);
+  $("mtitle").textContent = `Single attempts named correctly. White mark: all electrodes, ${full}%`;
 }
 
 function tick(now) {
   requestAnimationFrame(tick);
-  if (state.view !== "stage") return;
-  if (frozen !== null) return frame(frozen, 1);
-  if (still.matches) return frame(75, 1);
-  const n = Math.min(75, ((now - start) % (75 * SAMPLE_MS + HOLD_MS)) / SAMPLE_MS);
-  frame(n, Math.min(1, (now - silencedAt) / 700));
+  const key = step();
+  // a frame's timestamp can be slightly older than the start it follows
+  const since = Math.max(0, now - start);
+  const looping = (since % (SAMPLES * SAMPLE_MS + HOLD_MS)) / SAMPLE_MS;
+  const n = still.matches ? SAMPLES : paused ?? Math.min(SAMPLES, looping);
+  const out = still.matches ? 1 : Math.max(0, Math.min(1, (now - silencedAt) / 900));
+  if (key === "intro") {
+    // the hero cycles through the letters it draws best
+    const span = SAMPLES * SAMPLE_MS + HOLD_MS, k = still.matches ? 0 : Math.floor(since / span);
+    drawHero(...fit($("hero")), data, fr, data.meta.demo_order[k % 5], n, now, !still.matches);
+  } else if (key === "wall") drawWall(data, fr, state, n);
+  else if (key !== "evidence") {
+    drawArrays(...fit($("arrays")), data, state, n, out, key === "signals" ? state.pick : null, still.matches ? 0 : now);
+    const [g, w, h] = fit($("ink"));
+    if (key === "signals") drawTrace(g, w, h, data, state.letter, state.pick, n);
+    else drawLetter(g, [0, 0, w, h], data, fr, state, n);
+    $("time").value = Math.floor(n);
+    $("timeout").textContent = `${(Math.floor(n) * 0.02).toFixed(2)} s`;
+  }
+  $("play").innerHTML = paused === null ? "&#10073;&#10073;" : "&#9654;";
+  $("play").setAttribute("aria-label", paused === null ? "Pause" : "Play");
 }
 
-$("less").onclick = () => stepLoss(-1);
-$("more").onclick = () => stepLoss(1);
-$("break").onclick = () => loseTo(state.loss || 75);
-$("mask").onclick = mask;
-$("relearn").onclick = relearn;
-$("prev").onclick = () => stepLetter(-1);
-$("next").onclick = () => stepLetter(1);
-$("ink").onclick = () => set({});
-$("evbtn").onclick = $("back").onclick = toggleEvidence;
+function inspect(e) {
+  if (step() !== "signals") return;
+  const box = $("arrays").getBoundingClientRect();
+  const { pos, pitch } = layout(data, box.width, box.height);
+  const px = e.clientX - box.left, py = e.clientY - box.top;
+  let best = null, dist = pitch;
+  pos.forEach(([x, y], i) => {
+    const d = Math.hypot(x - px, y - py);
+    if (d < dist) { dist = d; best = i; }
+  });
+  if (best !== null) state.pick = best;
+}
+
+$("arrays").onpointermove = $("arrays").onpointerdown = inspect;
+$("time").oninput = () => { paused = +$("time").value; };
+$("play").onclick = () => {
+  if (paused === null) paused = +$("time").value;
+  else { start = performance.now() - (paused % SAMPLES) * SAMPLE_MS; paused = null; }
+};
+$("ink").onclick = () => { paused = null; start = performance.now(); };
+$("prev").onclick = () => go(state.step - 1);
+$("next").onclick = $("start").onclick = () => go(state.step + 1);
+$("home").onclick = () => go(0);
 
 addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || !fr) return;
-  const k = e.key.toLowerCase();
-  const stage = state.view === "stage";
-  // Enter and space on a focused control keep their normal meaning
-  if ((k === "enter" || k === " ") && e.target.closest?.("button, a")) return;
-  const act = {
-    e: toggleEvidence, m: mask, r: relearn,
-    escape: () => !stage && toggleEvidence(),
-    arrowleft: () => stage && stepLetter(-1), arrowright: () => stage && stepLetter(1),
-    arrowup: () => stage && stepLoss(1), arrowdown: () => stage && stepLoss(-1),
-    enter: () => stage && next(), " ": () => stage && set({}),
-  }[k];
+  const k = e.key.toLowerCase(), key = step();
+  if (e.target.type === "range" && k.startsWith("arrow")) return;
+  const loss = (d) => {
+    if (!["damage", "tell", "retrain", "wall"].includes(key)) return;
+    clearTimeout(timer);
+    set({ loss: LEVELS[Math.max(0, Math.min(LEVELS.length - 1, LEVELS.indexOf(state.loss) + d))] });
+  };
+  const act = { arrowright: () => go(state.step + 1), arrowleft: () => go(state.step - 1),
+    arrowup: () => loss(1), arrowdown: () => loss(-1) }[k]
+    || (/^[a-z]$/.test(k) && ["signals", "write", "damage", "tell", "retrain"].includes(key) && (() => set({ letter: k })));
   if (act) { e.preventDefault(); act(); }
 });
-addEventListener("resize", () => fr && state.view === "evidence" && showEvidence(data));
+addEventListener("resize", () => fr && step() === "evidence" && showChart(data, false));
 
 init().catch((err) => {
   $("headline").textContent = "The recording did not load.";

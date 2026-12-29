@@ -3,80 +3,96 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
 <title>Scrawl: losing electrodes in a brain implant</title>
-<meta name="description" content="Silence electrodes in a recorded motor-cortex implant and watch a decoder lose letters, then name many of them again.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M23 9C17 4 7 8 7 17s10 12 17 6' fill='none' stroke='%2316213a' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="description" content="Watch a brain implant read handwriting, break it, and see how much software can get back.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0e2a'/%3E%3Cpath d='M23 9C17 4 7 8 7 17s10 12 17 6' fill='none' stroke='%2366e3ff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head>
-<body>
+<body data-step="intro">
 <header>
-  <p class="name">Scrawl</p>
-  <button id="evbtn" class="quiet">Evidence <kbd>E</kbd></button>
+  <button class="name" id="home">Scrawl</button>
+  <nav id="rail" aria-label="Steps"></nav>
 </header>
 
-<main id="stage">
+<main>
   <div class="say" aria-live="polite">
     <h1 id="headline">Loading the recording</h1>
     <p id="sub"></p>
   </div>
 
-  <figure class="implant">
-    <canvas id="arrays" role="img" aria-label="Activity on the two electrode arrays"></canvas>
-    <figcaption id="arraycap"></figcaption>
-  </figure>
-
-  <figure class="page">
-    <canvas id="ink" role="img" aria-label="The decoded letter being drawn"></canvas>
-    <figcaption id="legend"></figcaption>
-  </figure>
-
-  <section class="tally" aria-label="Guesses from single attempts">
-    <h2>A second decoder names each single attempt</h2>
-    <ol id="guesses"></ol>
+  <section id="intro" class="view">
+    <canvas id="hero" role="img" aria-label="Signals travel from the brain, through two electrode arrays and a decoder, into a written letter"></canvas>
+    <button id="start" class="big">Start</button>
   </section>
 
-  <section class="measure" aria-label="Accuracy with these electrodes">
-    <h2 id="mtitle">Letters named correctly</h2>
-    <div id="rows"></div>
-    <p id="mnote"></p>
-  </section>
-
-  <nav class="controls">
-    <div class="steps">
-      <div class="loss" role="group" aria-label="Electrodes lost">
-        <button id="less" aria-label="Fewer electrodes lost">&#8722;</button>
-        <output id="lossout">0% lost</output>
-        <button id="more" aria-label="More electrodes lost">+</button>
+  <section id="lab" class="view" hidden>
+    <figure class="panel implant">
+      <canvas id="arrays" role="img" aria-label="Activity on the two electrode arrays"></canvas>
+      <figcaption id="arraycap"></figcaption>
+    </figure>
+    <figure class="panel paper">
+      <canvas id="ink" role="img" aria-label="Signal from one electrode, or the decoded letter being drawn"></canvas>
+      <figcaption id="legend"></figcaption>
+    </figure>
+    <div class="dash">
+      <label class="scrub">
+        <button id="play" aria-label="Pause">&#10073;&#10073;</button>
+        <input id="time" type="range" min="0" max="75" step="1" value="0" aria-label="Time after the go cue">
+        <output id="timeout">0.00 s</output>
+      </label>
+      <div class="damage">
+        <span>Electrodes lost</span>
+        <div id="levels" role="group" aria-label="Share of electrodes lost"></div>
       </div>
-      <button id="break" class="step">Silence 75% <kbd>&#8593;&#8595;</kbd></button>
-      <button id="mask" class="step">Tell it which are dead <kbd>M</kbd></button>
-      <button id="relearn" class="step">Retrain on the rest <kbd>R</kbd></button>
+      <div id="modes" role="group" aria-label="What the decoder knows">
+        <button data-mode="broken">Not told</button>
+        <button data-mode="masked">Told which are dead</button>
+        <button data-mode="relearned">Retrained</button>
+      </div>
+      <div class="score">
+        <p id="mtitle"></p>
+        <div id="rows"></div>
+      </div>
+      <div class="guess">
+        <p>Guesses over 27 attempts</p>
+        <ol id="guesses"></ol>
+      </div>
     </div>
-    <div class="letters">
-      <button id="prev" aria-label="Previous letter">&#8592;</button>
-      <div id="alphabet" role="group" aria-label="Letter, best drawn first"></div>
-      <button id="next" aria-label="Next letter">&#8594;</button>
+    <div id="letters" role="group" aria-label="Letter"></div>
+  </section>
+
+  <section id="wall" class="view" hidden>
+    <div class="wallbar">
+      <div id="wallmodes" role="group" aria-label="What the decoder knows">
+        <button data-mode="broken">Not told</button>
+        <button data-mode="masked">Told which are dead</button>
+        <button data-mode="relearned">Retrained</button>
+      </div>
+      <div id="walllevels" role="group" aria-label="Share of electrodes lost"></div>
+      <p id="count"></p>
     </div>
-    <p class="facts">One participant. Electrode loss is simulated. Each drawing averages 27 attempts and is decoded toward a traced template, because he could not move his hand.</p>
-  </nav>
+    <div id="tiles"></div>
+  </section>
+
+  <section id="evidence" class="view" hidden>
+    <figure class="chart">
+      <div id="plot"></div>
+      <figcaption id="readout">Point at the chart to read a value. Bands hold 80% of 30 random losses.</figcaption>
+    </figure>
+    <aside>
+      <button id="dropbtn" class="chip" aria-pressed="false">Show dropout-trained decoders</button>
+      <div id="notes"></div>
+    </aside>
+  </section>
 </main>
 
-<main id="evidence" hidden>
-  <div class="say">
-    <h1>For naming letters, knowing which electrodes died matters more than retraining</h1>
-  </div>
-  <figure class="chart">
-    <div id="plot"></div>
-    <div id="table" hidden></div>
-    <figcaption>
-      <span id="readout">Share of single attempts named correctly. Bands hold 80% of 30 random losses.</span>
-      <button id="tablebtn" class="quiet">Show table</button>
-    </figcaption>
-  </figure>
-  <div class="notes" id="notes"></div>
-  <button id="back" class="step">Back to the letter <kbd>E</kbd></button>
-</main>
+<footer>
+  <button id="prev" class="arrow" aria-label="Previous step">&#8592;</button>
+  <p id="hint"></p>
+  <button id="next" class="arrow" aria-label="Next step"><span id="nextname">Next</span> &#8594;</button>
+</footer>
 
 <noscript>This page needs JavaScript.</noscript>
 </body>
