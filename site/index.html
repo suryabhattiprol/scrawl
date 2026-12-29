@@ -7,8 +7,8 @@
 <title>Scrawl: losing electrodes in a brain implant</title>
 <meta name="description" content="Watch a brain implant read handwriting, break it, and see how much software can get back.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f1622'/%3E%3Cpath d='M23 9C17 4 7 8 7 17s10 12 17 6' fill='none' stroke='%236cb4f5' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=4">
-<script type="module" src="app.js?v=4"></script>
+<link rel="stylesheet" href="style.css?v=5">
+<script type="module" src="app.js?v=5"></script>
 </head>
 <body data-step="intro">
 <header>
@@ -94,9 +94,14 @@
 
 <footer>
   <button id="prev" class="arrow" aria-label="Previous step">&#8592;</button>
-  <p id="hint"></p>
+  <div class="foot">
+    <p id="tipnote"><i aria-hidden="true">i</i> Hover over or tap things on this page for a fuller description</p>
+    <p id="hint"></p>
+  </div>
   <button id="next" class="arrow" aria-label="Next step"><span id="nextname">Next</span> &#8594;</button>
 </footer>
+
+<div id="tip" role="tooltip" hidden><b></b><span></span></div>
 
 <noscript>This page needs JavaScript.</noscript>
 </body>
