@@ -1,0 +1,16 @@
+# raw data and intermediates live in ~/.cache/scrawl, never here
+*.mat
+*.npz
+*.npy
+*.zip
+*.tar.gz
+data/raw/
+.cache/
+__pycache__/
+*.pyc
+*.log
+*.mp4
+*.mov
+*.webm
+*.wav
+.DS_Store
