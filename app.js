@@ -1,6 +1,6 @@
-import { INK, SAMPLES, fit, frames, layout, penColour, drawArrays, drawTrace, drawLetter, drawHero } from "./draw.js?v=5";
-import { buildWall, updateWall, drawWall, showChart, showNotes } from "./views.js?v=5";
-import { initTips } from "./tips.js?v=5";
+import { INK, SAMPLES, fit, frames, layout, penColour, drawArrays, drawTrace, drawLetter, drawHero } from "./draw.js?v=6";
+import { buildWall, updateWall, drawWall, showChart, showNotes } from "./views.js?v=6";
+import { initTips } from "./tips.js?v=6";
 
 const $ = (id) => document.getElementById(id);
 const GLYPH = { greaterThan: ">", comma: ",", apostrophe: "'", tilde: "~", questionMark: "?" };
@@ -142,12 +142,12 @@ function copy() {
   // only claim it when retraining adds more readable drawings than telling does
   const drawsMore = () => med("relearned") - med("masked") > med("masked") - med("broken");
   switch (step()) {
-    case "intro": return ["Turning brain signals into handwriting",
-      "He is paralysed and cannot move his hand. Sensors in his brain pick up what happens when he tries to write, and software turns it into letters. What if some sensors break?"];
-    case "signals": return [`He tries to write “${letter}”. ${total} sensors listen.`,
+    case "intro": return ["This is T5. He writes with his brain.",
+      "A spinal cord injury in 2007 took almost all movement below his neck. Sensors in his brain let a computer read what he tries to do with his hand. What if some of them break?"];
+    case "signals": return [`T5 tries to write “${letter}”. ${total} sensors listen.`,
       "Each sensor (an electrode) picks up nearby brain cells firing. A bigger dot means more firing."];
     case "write": return ["Software turns those signals into pen strokes.",
-      "The dotted line is the shape he was asked to write. The solid line is what the software read from his brain."];
+      "The dotted line is the shape T5 was asked to write. The solid line is what the software read from his brain."];
     case "damage": {
       if (!loss) return ["Now break some sensors.", "Real sensors can fail over time. Here we switch them off ourselves."];
       const all = data.states[letter].levels[loss].broken.guesses;
