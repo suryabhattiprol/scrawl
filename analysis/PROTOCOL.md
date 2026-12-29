@@ -31,7 +31,7 @@ Credit rule: relearning is credited only with relearned minus masked. Masked
 minus broken is credited to knowing which channels died. Relearned minus broken
 is never quoted as the effect of refitting.
 
-Loss levels 0, 25, 50, 75, 85, 95% (0, 48, 96, 144, 162, 182 channels, rounded
+Loss levels 0, 25, 50, 75, 85, 95% (0, 48, 96, 144, 163, 182 channels, rounded
 half to even). 30 draws. Draw d is one seeded permutation of the 192 channels
 (seed 1000 + d); a loss level silences its first n entries, so levels are nested.
 
