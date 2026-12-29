@@ -12,9 +12,10 @@ const HOLD_MS = 1600;
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const query = new URLSearchParams(location.search);
 const data = {};
+const common = {};   // per loss level: what the untold decoder answers most
 let fr, start = 0, silencedAt = 0;
 let frozen = query.has("t") ? Math.max(0, Math.min(75, +query.get("t") / 0.02 || 0)) : null;
-const state = { letter: "c", loss: 0, mode: "masked", view: "stage" };
+const state = { letter: "c", from: 0, loss: 0, mode: "masked", view: "stage" };
 
 const load = (f) => fetch(`data/${f}.json`).then((r) => {
   if (!r.ok) throw new Error(`${f}.json: ${r.status}`);
@@ -27,6 +28,13 @@ async function init() {
   data.activity = Object.fromEntries(Object.entries(activity.letters).map(
     ([c, b]) => [c, Uint8Array.from(atob(b), (x) => x.charCodeAt(0))]));
   fr = frames(data);
+  for (const l of LEVELS) {
+    const sum = {};
+    for (const st of Object.values(states))
+      for (const [i, c] of st.levels[l].broken.guesses) sum[i] = (sum[i] || 0) + c;
+    const [i, top] = Object.entries(sum).sort((p, q) => q[1] - p[1])[0];
+    if (top * 2 > meta.letters.length * meta.attempts_per_character) common[l] = +i;
+  }
 
   state.letter = meta.letters.includes(query.get("letter")) ? query.get("letter") : meta.demo_order[0];
   if (LEVELS.includes(+query.get("loss"))) state.loss = +query.get("loss");
@@ -50,7 +58,10 @@ async function init() {
 }
 
 function set(change) {
-  if (change.loss !== undefined && change.loss !== state.loss) silencedAt = performance.now();
+  if (change.loss !== undefined && change.loss !== state.loss) {
+    silencedAt = performance.now();
+    state.from = state.loss;   // electrodes already dead here do not fade again
+  }
   Object.assign(state, change);
   start = performance.now();
   if (Object.keys(change).length) frozen = null;
@@ -81,26 +92,38 @@ function render() {
   const pct = (m, l = loss) => Math.round(ev.accuracy[m][l].mean * 100);
   const full = pct("masked", 0);
 
+  const med = (m) => ev.readable.by_condition[m][loss].readable_letters_median;
+  // drawings need retraining when it adds more readable letters than telling does
+  const drawings = loss && med("relearned") - med("masked") > med("masked") - med("broken");
+  const truth = data.meta.characters.indexOf(letter);
+  const all = data.states[letter].levels[loss][mode].guesses;
+  const n = data.meta.attempts_per_character;
+
   let head, sub;
   if (!loss) {
     head = `A paralysed man tried to write “${letter}”. A decoder draws it from his brain activity.`;
     sub = `${total} electrodes in his motor cortex. Now take some away.`;
   } else if (mode === "broken") {
     head = `${lost} of ${total} electrodes die, and nobody tells the decoder.`;
-    sub = "It goes on listening to them and reads zeros.";
+    const same = common[loss];
+    const hits = all.find(([i]) => i === truth)?.[1];
+    sub = same === undefined ? "It goes on listening to them and reads zeros."
+      : same === truth ? `It answers “${letter}” to most attempts, so ${hits} of ${n} here is not skill.`
+      : `It reads zeros, and answers “${data.meta.characters[same]}” to most attempts.`;
   } else if (mode === "masked") {
     const back = (pct("masked") - pct("broken")) / (full - pct("broken"));
     head = "Now it is told which electrodes are dead.";
-    sub = `Same decoder, nothing relearned. ${back > 0.5 ? "Most of the loss comes back." : "Only part of the loss comes back."}`;
+    sub = `Same decoder. Naming gets ${back > 0.5 ? "most" : "only part"} of its loss back.`
+      + (drawings ? " Readable drawings mostly need retraining." : "");
   } else {
     const gain = pct("relearned") - pct("masked");
-    head = `Retraining on the ${total - lost} survivors adds ${gain < 2 ? "almost nothing" : gain < 20 ? "a little more" : "more"}.`;
-    sub = "It needs fresh attempts where the intended letter is known.";
+    head = `For naming, retraining on the ${total - lost} survivors adds ${gain < 2 ? "almost nothing" : gain < 20 ? "a little more" : "more"}.`;
+    sub = (drawings ? "Drawings need it far more. " : "") + "It needs attempts where the intended letter is known.";
   }
   $("headline").textContent = head;
   $("sub").textContent = sub;
 
-  $("arraycap").textContent = !loss ? "Dot size: activity at this instant, recorded"
+  $("arraycap").textContent = !loss ? `Dot size: recorded activity at this instant, averaged over ${n} attempts`
     : mode === "broken" ? "Red rings: dead, still being read as zero"
     : mode === "masked" ? "Crosses: dead and ignored" : "Crosses: dead. Green: what it relearned from";
 
@@ -113,11 +136,8 @@ function render() {
   }
   $("legend").innerHTML = legend + key(INK.pencil, "traced template", true);
 
-  const truth = data.meta.characters.indexOf(letter);
-  const all = data.states[letter].levels[loss][mode].guesses;
   const shown = all.slice(0, 3);
   if (!shown.some(([i]) => i === truth)) shown[shown.length < 3 ? shown.length : 2] = all.find(([i]) => i === truth) || [truth, 0];
-  const n = data.meta.attempts_per_character;
   $("guesses").innerHTML = shown.map(([i, count]) => {
     const ch = data.meta.characters[i];
     return `<li class="${i === truth ? "right" : ""}" aria-label="${ch}: ${count} of ${n} attempts"><b>${GLYPH[ch] ?? ch}</b>
@@ -168,7 +188,7 @@ function renderMeasure(pct, full, loss, mode, lost, total) {
   $("mtitle").textContent = loss
     ? `Single attempts named correctly with ${lost} electrodes dead`
     : "Single attempts named correctly";
-  $("mnote").textContent = `Mean of 30 random losses. Dashed line: all electrodes, ${full}%. Guessing: 3%.`;
+  $("mnote").textContent = `${loss ? "Mean of 30 random losses. " : ""}Dashed line: all electrodes, ${full}%. Guessing: 3%.`;
 }
 
 function fit(canvas) {
