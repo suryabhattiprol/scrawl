@@ -2,6 +2,10 @@
 
 **Live:** https://suryabhattiprol.github.io/scrawl/
 
+The photo on the first page shows participant T5 and is from Nuyujukian et al.
+(2018), [PLOS ONE](https://doi.org/10.1371/journal.pone.0204566), released under
+CC0, cropped.
+
 A simulation of electrode loss in a motor-cortex implant, on public recordings
 of one paralysed participant attempting to handwrite letters. Silence part of
 the 192 channels, then compare a decoder that does not know, one that is told

@@ -261,19 +261,23 @@ const FOLDS = ["M22 25C30 21 30 33 39 29", "M40 13C37 22 47 22 46 30", "M61 9C55
   "M76 17C70 24 82 29 76 36", "M26 48C38 42 52 47 62 40", "M66 50C72 44 82 48 88 43", "M16 38C22 36 24 42 31 40",
   "M52 12C47 24 56 30 49 44"];
 
+/** How the four stages are arranged: a row, a column, or two by two. */
+export const heroCells = (w, h) => (h > w * 1.5 ? [1, 4] : w > h * 2.4 ? [4, 1] : [2, 2]);
+
 /** Brain, implant, decoder, letter, with signals flowing between them. */
 export function drawHero(g, w, h, data, fr, letter, n, clock, moving) {
-  const tall = h > w;
-  const size = tall ? Math.min(w * 0.8, h / 4.6) : Math.min(w / 4.7, h * 0.72);
+  const [across, down] = heroCells(w, h);
+  const tall = across === 1, linked = down === 1;
+  const size = Math.min(w / across * (tall ? 0.8 : 0.72), h / down * (tall ? 0.6 : down === 2 ? 0.62 : 0.72));
   if (size <= 30) return;
-  const at = (i) => (tall ? [w / 2, h * (i + 0.5) / 4 - 10] : [w * (i + 0.5) / 4, h / 2 - 12]);
+  const at = (i) => [w / across * (i % across + 0.5), h / down * (Math.floor(i / across) + 0.5) - 14];
   const names = [["1. Brain", "he tries to write"], ["2. Sensors", "192 electrodes listen"], ["3. Software", "reads the pattern"], ["4. Letter", "drawn on screen"]];
   g.textAlign = "center";
   g.textBaseline = "top";
 
   // links with travelling signals
-  // stacked on a phone, the captions sit where the links would run
-  for (let i = 0; i < (tall ? 0 : 3); i++) {
+  // only a single row has room for links between the stages
+  for (let i = 0; i < (linked ? 3 : 0); i++) {
     const [ax, ay] = at(i), [bx, by] = at(i + 1);
     const from = tall ? [ax, ay + size * 0.47] : [ax + size * 0.52, ay];
     const to = tall ? [bx, by - size * 0.47] : [bx - size * 0.52, by];
@@ -350,7 +354,7 @@ export function drawHero(g, w, h, data, fr, letter, n, clock, moving) {
 
   const fs = Math.max(12, Math.min(16, size / 13));
   names.forEach(([title, note], i) => {
-    const [x, y] = at(i), top = y + size * (tall ? 0.37 : 0.44);
+    const [x, y] = at(i), top = y + size * 0.42;
     g.fillStyle = INK.text;
     g.font = `600 ${fs}px Atkinson, sans-serif`;
     g.fillText(title, x, top);

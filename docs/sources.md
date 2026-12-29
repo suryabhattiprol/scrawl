@@ -26,3 +26,5 @@ taken from a paper.
 
 "We found no public electrode-loss demo on this dataset" rests on a brief web
 search, not a systematic review.
+
+- Photo of participant T5 (site, first page): Nuyujukian et al. (2018), Cortical control of a tablet computer by people with paralysis, PLOS ONE 13(11): e0204566, Fig 5a, CC0, cropped. https://doi.org/10.1371/journal.pone.0204566

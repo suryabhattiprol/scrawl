@@ -38,7 +38,12 @@ h1 { font: 650 clamp(1.35rem, 1vw + 2vh, 2.3rem)/1.15 Bricolage, sans-serif; let
 .view { flex: 1; min-height: 0; animation: swap .45s ease; }
 canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; }
 
-#intro { display: flex; flex-direction: column; align-items: center; gap: .6rem; }
+#intro { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.4rem; }
+.person { display: flex; flex-direction: column; min-height: 0; justify-content: center; container-type: size; }
+.frame { position: relative; width: min(100cqw, (100cqh - 3.4rem) * 718 / 417); margin: 0 auto; }
+.frame img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); }
+.pin { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-size: .8rem; background: #0f1622e6; border: 1.5px solid var(--signal); border-radius: 99px; padding: .2rem .7rem; cursor: help; }
+.follow { display: flex; flex-direction: column; align-items: center; gap: .6rem; min-height: 0; }
 #hero { flex: 1; min-height: 0; }
 .big { font: 600 1.05rem Atkinson, sans-serif; background: var(--signal); color: var(--bg); border-radius: 8px; padding: .65rem 1.8rem; }
 .big:hover { filter: brightness(1.1); }
@@ -147,7 +152,11 @@ footer { display: flex; align-items: center; justify-content: space-between; gap
   #tipnote { font-size: .75rem; }
   #rail button { min-width: 1.6rem; }
   .say { min-height: 0; }
-  #hero { flex: none; height: 62vh; }
+  #intro { display: flex; flex-direction: column; }
+  .person { container-type: normal; }
+  .frame { width: 100%; }
+  .pin { font-size: .65rem; padding: .1rem .4rem; }
+  #hero { flex: none; width: 100%; height: 52vh; }
   #lab { display: flex; flex-direction: column; }
   .panel { height: 44vh; }
   .implant { height: 32vh; }

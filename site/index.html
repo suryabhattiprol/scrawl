@@ -7,8 +7,8 @@
 <title>Scrawl: losing electrodes in a brain implant</title>
 <meta name="description" content="Watch a brain implant read handwriting, break it, and see how much software can get back.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f1622'/%3E%3Cpath d='M23 9C17 4 7 8 7 17s10 12 17 6' fill='none' stroke='%236cb4f5' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=5">
-<script type="module" src="app.js?v=5"></script>
+<link rel="stylesheet" href="style.css?v=6">
+<script type="module" src="app.js?v=6"></script>
 </head>
 <body data-step="intro">
 <header>
@@ -24,13 +24,25 @@
   </div>
 
   <section id="intro" class="view">
-    <canvas id="hero" role="img" aria-label="Signals travel from the brain, through two electrode arrays and a decoder, into a written letter"></canvas>
-    <button id="start" class="big">Start</button>
+    <figure class="person">
+      <div class="frame">
+        <img src="img/t5.jpg" width="718" height="417" alt="T5, a man propped up in bed, with two cables plugged into connectors on the top of his head, looking at a tablet on a stand">
+        <button class="pin" data-pin="implant" style="left:39%;top:23%">&larr; Plugs into his implant</button>
+        <button class="pin" data-pin="cable" style="left:32%;top:7%">&larr; Cable to computer</button>
+        <button class="pin" data-pin="tablet" style="left:89%;top:76%">His tablet &uarr;</button>
+      </div>
+      <figcaption>T5 typing a message by brain signals in an earlier study by the same team. The chat window is a copy of his tablet screen.
+        Photo: <a href="https://doi.org/10.1371/journal.pone.0204566" target="_blank" rel="noopener">Nuyujukian and colleagues, 2018</a> (CC0), cropped.</figcaption>
+    </figure>
+    <div class="follow">
+      <canvas id="hero" role="img" aria-label="Signals travel from the brain, through two electrode arrays and a decoder, into a written letter"></canvas>
+      <button id="start" class="big">Follow the signal</button>
+    </div>
   </section>
 
   <section id="lab" class="view" hidden>
     <figure class="panel implant">
-      <h2>Sensors in his brain</h2>
+      <h2>Sensors in T5’s brain</h2>
       <canvas id="arrays" role="img" aria-label="Activity on the two electrode arrays"></canvas>
       <figcaption id="arraycap"></figcaption>
     </figure>

@@ -1,5 +1,5 @@
 // Small description boxes. All their text lives here.
-import { layout } from "./draw.js?v=5";
+import { layout, heroCells } from "./draw.js?v=6";
 
 const $ = (id) => document.getElementById(id);
 const MODE = {
@@ -20,8 +20,8 @@ const HERO = [
 /** Each entry: what to match, and a function giving [title, text] or nothing. */
 const RULES = [
   ["#hero", (el, e, c) => {
-    const b = el.getBoundingClientRect(), tall = b.height > b.width;
-    const i = Math.floor(tall ? (e.clientY - b.top) / b.height * 4 : (e.clientX - b.left) / b.width * 4);
+    const b = el.getBoundingClientRect(), [across, down] = heroCells(b.width, b.height);
+    const i = Math.floor((e.clientY - b.top) / b.height * down) * across + Math.floor((e.clientX - b.left) / b.width * across);
     return HERO[Math.max(0, Math.min(3, i))];
   }],
   ["#arrays", (el, e, c) => {
@@ -45,7 +45,12 @@ const RULES = [
     const { letter, loss, mode } = c.state, s = c.data.states[letter].levels[loss][mode].stroke;
     return [`Drawing of “${letter}”`, `${s.readable ? "Clear enough to tell apart." : "Not clear enough to tell apart."} Shape match ${s.r.toFixed(2)} (1.00 is perfect). Its own shape ranks ${s.rank} of 31. Click to replay.`];
   }],
-  [".implant h2", () => ["Sensors in his brain", "A live replay of real recordings. Bigger, brighter dots mean the nearby cells are firing more."]],
+  ["[data-pin]", (el) => ({
+    implant: ["Connectors on his head", "Small sockets fixed to the skull. Wires run from them to the two sensor arrays in the surface of his brain."],
+    cable: ["Cables", "They carry the electrical signals from the implant to computers that process them."],
+    tablet: ["The tablet", "In this study T5 controlled an ordinary tablet: typing, chatting and checking the weather."],
+  })[el.dataset.pin]],
+  [".implant h2", () => ["Sensors in T5’s brain", "A live replay of real recordings. Bigger, brighter dots mean the nearby cells are firing more."]],
   ["#papertitle", (el, e, c) => c.step === "signals"
     ? ["One sensor over time", "Each sensor's signal rises and falls in its own way. The software reads the combined pattern."]
     : ["What the software draws", "The solid line is decoded from the average of 27 tries. The dotted line is the shape he was asked to write."]],
@@ -127,7 +132,7 @@ export function initTips(context) {
     if (e.pointerType !== "touch") return;
     hide();
     const [el, make] = find(e.target);
-    if (el && (!e.target.closest("button") || e.target.closest("#guesses"))) show(el, make, e);
+    if (el && (!e.target.closest("button") || e.target.closest("#guesses, .pin"))) show(el, make, e);
   });
   addEventListener("focusin", (e) => {
     const [el, make] = find(e.target);

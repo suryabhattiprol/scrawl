@@ -1,5 +1,5 @@
 // The last two steps: all 26 drawings at once, and the evidence.
-import { INK, SAMPLES, fit, drawLetter } from "./draw.js?v=5";
+import { INK, SAMPLES, fit, drawLetter } from "./draw.js?v=6";
 
 const $ = (id) => document.getElementById(id);
 const pc = (v) => Math.round(v * 100);
@@ -103,6 +103,6 @@ export function showNotes(data) {
     item("What this does not show", `One participant. Electrode loss is simulated and decoding is offline. No claim about how long implants last or about clinical benefit. Retraining needs attempts where the intended letter is known. Drawings follow templates traced by someone else with a mouse. The site shows one typical random loss (number ${meta.shown_draw.draw + 1} of ${meta.shown_draw.of}).`),
     item("Tests we did not pass", `Retraining had to add 10 points over telling to pass; it added ${(gain.mean * 100).toFixed(1)} (${pc(gain.min)} to ${pc(gain.max)} across losses), and we went on anyway. Shuffled labels gave ${tenth(sh.mean)}%, below the preset ${tenth(sh.interval_low)} to ${tenth(sh.interval_high)}%, because shuffling across all attempts unbalances the folds.`),
     item("Another way to protect it", `A decoder trained to expect random dropouts, and never retrained, holds ${at("dropout_zero_broken")}% not told (dropouts as zeros) and ${at("dropout_mean_masked")}% told (dropouts as averages).`),
-    item("Data and prior work", `${link("https://zenodo.org/records/4695519", "Willett and colleagues' recordings")} (CC0) and ${link("https://pmc.ncbi.nlm.nih.gov/articles/PMC8163299/", "their 2021 Nature paper")}. On lost channels: ${link("https://doi.org/10.3389/fnins.2022.858377", "Vasko and colleagues")}, ${link("https://www.nature.com/articles/s41586-023-06377-x", "Willett 2023")}.`),
+    item("Data and prior work", `${link("https://zenodo.org/records/4695519", "Willett and colleagues' recordings")} (CC0) and ${link("https://pmc.ncbi.nlm.nih.gov/articles/PMC8163299/", "their 2021 Nature paper")}. Photo of T5: ${link("https://doi.org/10.1371/journal.pone.0204566", "Nuyujukian and colleagues, 2018")} (CC0). On lost channels: ${link("https://doi.org/10.3389/fnins.2022.858377", "Vasko and colleagues")}, ${link("https://www.nature.com/articles/s41586-023-06377-x", "Willett 2023")}.`),
   ].join("");
 }
