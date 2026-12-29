@@ -281,3 +281,15 @@ footer { padding-top: .7rem; }
   #rail { gap: 3px; }
   #rail button span { display: none; }
 }
+
+/* the controls column must fit any desktop window: spacing follows the height */
+@media (min-width: 901px) {
+  .dash { gap: clamp(.25rem, 1.4vh, 1.2rem); justify-content: safe center; }
+  .dash > * { flex: none; }
+  #modes { grid-template-columns: repeat(3, auto); gap: 3px; }
+  #modes button { text-align: center; padding: clamp(.25rem, .8vh, .5rem) .2rem; font-size: .85rem; }
+}
+@media (min-width: 901px) { #modes h2 { grid-column: 1 / -1; } }
+@media (min-width: 901px) and (max-height: 620px) {
+  .score h2, .guess h2 { display: none; }
+}

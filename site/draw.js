@@ -138,7 +138,7 @@ export function drawArrays(g, w, h, data, s, n, out = 1, pick = null, clock = 0)
       g.lineWidth = 2;
       g.globalAlpha = 1 - since / 36;
       g.beginPath();
-      g.arc(x, y, r * (0.6 + since / 14), 0, 7);
+      g.arc(x, y, r * (0.6 + since / 40), 0, 7);   // stays inside the array outline
       g.stroke();
       g.globalAlpha = 1;
     }

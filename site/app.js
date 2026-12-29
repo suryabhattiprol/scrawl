@@ -1,7 +1,7 @@
-import { INK, SAMPLES, fit, frames, layout, penColour, drawArrays, drawTrace, drawLetter, drawHero } from "./draw.js?v=10";
-import { buildWall, updateWall, drawWall, showChart, showNotes } from "./views.js?v=10";
-import { initTips } from "./tips.js?v=10";
-import { buildStory } from "./story.js?v=10";
+import { INK, SAMPLES, fit, frames, layout, penColour, drawArrays, drawTrace, drawLetter, drawHero } from "./draw.js?v=11";
+import { buildWall, updateWall, drawWall, showChart, showNotes } from "./views.js?v=11";
+import { initTips } from "./tips.js?v=11";
+import { buildStory } from "./story.js?v=11";
 
 const $ = (id) => document.getElementById(id);
 const GLYPH = { greaterThan: ">", comma: ",", apostrophe: "'", tilde: "~", questionMark: "?" };
