@@ -1,5 +1,5 @@
 // The last two steps: all 26 drawings at once, and the evidence.
-import { INK, SAMPLES, fit, drawLetter } from "./draw.js?v=2";
+import { INK, SAMPLES, fit, drawLetter } from "./draw.js?v=4";
 
 const $ = (id) => document.getElementById(id);
 const pc = (v) => Math.round(v * 100);
@@ -39,11 +39,11 @@ export function drawWall(data, fr, s, n) {
 }
 
 const SERIES = [
-  { key: "broken", name: "Not told", colour: INK.broken, band: true },
-  { key: "masked", name: "Told which are dead", colour: INK.masked, band: true },
-  { key: "relearned", name: "Retrained", colour: INK.relearned, band: true },
-  { key: "dropout_zero_broken", name: "Dropout-trained, not told", colour: INK.muted, dash: "8 5", extra: true },
-  { key: "dropout_mean_masked", name: "Dropout-trained, told", colour: "#ffffff", dash: "2 4", extra: true },
+  { key: "broken", name: "Software unaware", colour: INK.broken, band: true },
+  { key: "masked", name: "Software told", colour: INK.masked, band: true },
+  { key: "relearned", name: "After relearning", colour: INK.relearned, band: true },
+  { key: "dropout_zero_broken", name: "Trained for dropouts, unaware", colour: INK.muted, dash: "8 5", extra: true },
+  { key: "dropout_mean_masked", name: "Trained for dropouts, told", colour: "#ffffff", dash: "2 4", extra: true },
 ];
 let dropout = false;
 
@@ -63,7 +63,7 @@ export function showChart(data, animate) {
   for (const v of [0, 0.25, 0.5, 0.75, 1])
     s += `<line x1="${m.l}" x2="${w - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${INK.line}"/>${text(m.l - 8, y(v) + 4, `${v * 100}%`, 'text-anchor="end"')}`;
   for (const l of levels) s += text(x(l), h - m.b + 18, `${l}%`, 'text-anchor="middle"');
-  s += text((w + m.l) / 2, h - 5, "electrodes lost", 'text-anchor="middle"');
+  s += text((w + m.l) / 2, h - 5, "sensors broken", 'text-anchor="middle"');
   s += `<line x1="${m.l}" x2="${w - m.r}" y1="${y(ev.chance)}" y2="${y(ev.chance)}" stroke="${INK.muted}" stroke-dasharray="2 5"/>${text(m.l + 8, y(ev.chance) - 6, "guessing, 3%")}`;
   for (const c of series.filter((c) => c.band))
     s += `<path d="${line(c.key, "p90")}${[...levels].reverse().map((l) => `L${x(l)} ${y(acc[c.key][l].p10)}`).join("")}Z" fill="${c.colour}" opacity=".13"/>`;
@@ -85,7 +85,7 @@ export function showChart(data, animate) {
     const cross = svg.querySelector("#cross");
     cross.setAttribute("x1", x(l)); cross.setAttribute("x2", x(l));
     cross.setAttribute("opacity", ".5");
-    $("readout").textContent = `${l}% lost: ${series.map((c) => `${c.name} ${pc(acc[c.key][l].mean)}%`).join(", ")}`;
+    $("readout").textContent = `${l}% broken: ${series.map((c) => `${c.name} ${pc(acc[c.key][l].mean)}%`).join(", ")}`;
   };
 }
 
@@ -98,11 +98,11 @@ export function showNotes(data) {
   const link = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
   const item = (title, body, open) => `<details name="note" ${open ? "open" : ""}><summary>${title}</summary><p>${body}</p></details>`;
   $("notes").innerHTML = [
-    item("Result at 75% lost", `Naming: ${at("broken")}% not told, ${at("masked")}% told, ${at("relearned")}% retrained. Readable drawings, median of 26: ${med("broken")}, ${med("masked")}, ${med("relearned")}. Telling restores most naming; drawings mostly need retraining.`, true),
-    item("Method", `Public recordings, 31 characters, 27 attempts each. A ridge classifier names single attempts. A linear decoder draws from the average of all 27. Electrodes are silenced at random, 30 times. A drawing is readable if its own template ranks in the top ${rule.max_rank} of 31 and shape correlation is at least ${rule.min_r.toFixed(2)}.`),
-    item("Limits", `One participant. Electrode loss is simulated and decoding is offline. No claim about how long implants last or about clinical benefit. Retraining needs attempts where the intended letter is known. Drawings follow templates traced by someone else with a mouse. The site shows one typical random loss (number ${meta.shown_draw.draw + 1} of ${meta.shown_draw.of}).`),
-    item("Checks we missed", `Retraining had to add 10 points over telling to pass; it added ${(gain.mean * 100).toFixed(1)} (${pc(gain.min)} to ${pc(gain.max)} across losses), and we went on anyway. Shuffled labels gave ${tenth(sh.mean)}%, below the preset ${tenth(sh.interval_low)} to ${tenth(sh.interval_high)}%, because shuffling across all attempts unbalances the folds.`),
-    item("Retraining is not the only remedy", `A decoder trained to expect random dropouts, and never retrained, holds ${at("dropout_zero_broken")}% not told (dropouts as zeros) and ${at("dropout_mean_masked")}% told (dropouts as averages).`),
+    item("With 75% of sensors broken", `Letters guessed correctly: ${at("broken")}% if the software is unaware, ${at("masked")}% if it is told, ${at("relearned")}% after relearning. Letters with clear drawings, out of 26: ${med("broken")}, ${med("masked")}, ${med("relearned")} (middle value over 30 trials). Telling it recovers most of the guessing; drawing mostly needs relearning.`, true),
+    item("How this was done", `Public recordings, 31 characters, 27 attempts each. A ridge classifier names single attempts. A linear decoder draws from the average of all 27. Electrodes are silenced at random, 30 times. A drawing is readable if its own template ranks in the top ${rule.max_rank} of 31 and shape correlation is at least ${rule.min_r.toFixed(2)}.`),
+    item("What this does not show", `One participant. Electrode loss is simulated and decoding is offline. No claim about how long implants last or about clinical benefit. Retraining needs attempts where the intended letter is known. Drawings follow templates traced by someone else with a mouse. The site shows one typical random loss (number ${meta.shown_draw.draw + 1} of ${meta.shown_draw.of}).`),
+    item("Tests we did not pass", `Retraining had to add 10 points over telling to pass; it added ${(gain.mean * 100).toFixed(1)} (${pc(gain.min)} to ${pc(gain.max)} across losses), and we went on anyway. Shuffled labels gave ${tenth(sh.mean)}%, below the preset ${tenth(sh.interval_low)} to ${tenth(sh.interval_high)}%, because shuffling across all attempts unbalances the folds.`),
+    item("Another way to protect it", `A decoder trained to expect random dropouts, and never retrained, holds ${at("dropout_zero_broken")}% not told (dropouts as zeros) and ${at("dropout_mean_masked")}% told (dropouts as averages).`),
     item("Data and prior work", `${link("https://zenodo.org/records/4695519", "Willett and colleagues' recordings")} (CC0) and ${link("https://pmc.ncbi.nlm.nih.gov/articles/PMC8163299/", "their 2021 Nature paper")}. On lost channels: ${link("https://doi.org/10.3389/fnins.2022.858377", "Vasko and colleagues")}, ${link("https://www.nature.com/articles/s41586-023-06377-x", "Willett 2023")}.`),
   ].join("");
 }
