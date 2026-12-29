@@ -105,6 +105,20 @@ If only 4 fails: carry on in "ranked guesses" mode, where steps 2 to 5 show the 
 **Check**: yes (leakage in displayed guesses, typical-draw rule, condition names).
 **Complexity**: standard.
 
+### Step 2 record (2026-12-28): DONE
+
+**Gate amendment first** (committed on its own): a section in `analysis/results/GATE.md`, also written by `report.py` so a rerun keeps it. The gate failed narrowly and the orchestrator decided to proceed, after seeing the result; no number or verdict changed. Story from here: at 75% loss broken 9%, masked 63%, relearned 73%. Most of the loss is the decoder not knowing channels are dead; never imply retraining does the large recovery.
+
+**Made:** `analysis/export.py`, `check_export.py`, `test_leakage.py`, `site/data/{meta,states,activity,evidence}.json` (923 KB). `run.py`'s `evaluate` gained optional draw, split and record arguments so the export and leakage test use the same cross-validation code.
+
+**Shown draw:** 10 of 30, the one with the smallest summed distance from the median draw over all levels and conditions. Percentiles at 75% loss: broken 48, masked 43, relearned 38; range over all levels 20 to 72.
+
+**Verify:** `check_export.py` passes (all states present and finite, silenced sets nested and sized, 923 KB, five random states match a fresh computation, every displayed guess and drawing score equals step 1's saved results for draw 10). `test_leakage.py` passes and catches the leaky version with the training-set, perturbation and shuffled-label checks; `--leaky` exits non-zero. Shuffled labels through the export path: 2.1% to 3.3% of guesses name the letter (limit 4.6%). A full `run.py` rerun after the code change gave byte-identical `summary.json`, `GATE.md` and contact sheet; `test_isolation.py` passes; a second export was identical.
+
+**Deviations:** the perturbation check alters all of a fold's predicted trials at once, plus five single trials, not each of the 837 in turn. The shuffled-label test is one-sided (leakage raises accuracy). Drawings are exported in template units (decoded paths x 2, for the 20 ms step), so relative size is true. The one 10 x 10 geometry map is used for both arrays; their position relative to each other is not in the data.
+
+**For step 3:** in the shown draw, readable letters (of 26) at 75% loss are broken 4, masked 3, relearned 10, while the medians over draws are 1, 3.5 and 10.5. Near-straight drawings can pass the readability rule (i is one), so do not headline drawing counts for broken against masked; quote the medians from `evidence.json`.
+
 ## Step 3. The site
 
 **What**
@@ -170,4 +184,4 @@ If only 4 fails: carry on in "ranked guesses" mode, where steps 2 to 5 show the 
 
 ## Status
 
-- [ ] 1  - [ ] 2  - [ ] 3  - [ ] 4  - [ ] 5  - [ ] 6
+- [x] 1 (gate failed narrowly, proceeding by amendment)  - [x] 2  - [ ] 3  - [ ] 4  - [ ] 5  - [ ] 6

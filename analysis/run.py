@@ -58,15 +58,22 @@ def stats(per_draw):
             "per_draw": a.tolist()}
 
 
-def evaluate(x, y, fold, dropout):
-    """Out-of-fold predictions per condition, shape (levels, draws, trials)."""
+def evaluate(x, y, fold, dropout, perms=None, split=None, record=None):
+    """Out-of-fold predictions per condition, shape (levels, draws, trials).
+
+    perms restricts the channel draws (export.py shows one). split(f) gives the
+    training and test indices of fold f, and record collects each fold's indices
+    and fitted models; both exist for test_leakage.py."""
+    perms = draws() if perms is None else perms
     names = CONDITIONS + ([f"{v}_{i}" for v in DROPOUT for i in ("broken", "masked")]
                           if dropout else [])
-    pred = {n: np.full((len(LEVELS), N_DRAWS, len(y)), -1, np.int8) for n in names}
+    pred = {n: np.full((len(LEVELS), len(perms), len(y)), -1, np.int8) for n in names}
     alphas = []
     for f in np.unique(fold):
-        train, test = np.flatnonzero(fold != f), np.flatnonzero(fold == f)
+        train, test = (split(f) if split else
+                       (np.flatnonzero(fold != f), np.flatnonzero(fold == f)))
         full = clf.fit(x, y, train)
+        relearned = {}
         alphas.append(full.alpha)
         z = clf.normalise(x[test], full.norm)
         drop = {}
@@ -77,7 +84,7 @@ def evaluate(x, y, fold, dropout):
                 drop[v] = (m, clf.normalise(x[test], m.norm))
         p0 = full.predict(z)
         for li, level in enumerate(LEVELS):
-            for d, perm in enumerate(draws()):
+            for d, perm in enumerate(perms):
                 dead = perm[:n_lost(level)]
                 if level == 0:
                     pred["broken"][li, d, test] = p0
@@ -87,13 +94,16 @@ def evaluate(x, y, fold, dropout):
                     pred["broken"][li, d, test] = full.predict(
                         clf.broken(z, full.norm, dead))
                     pred["masked"][li, d, test] = full.predict(clf.masked(z, dead))
-                    pred["relearned"][li, d, test] = clf.fit(
-                        x, y, train, perm[n_lost(level):]).predict(
-                            clf.normalise(x[test], full.norm))
+                    relearned[li, d] = clf.fit(x, y, train, perm[n_lost(level):])
+                    pred["relearned"][li, d, test] = relearned[li, d].predict(
+                        clf.normalise(x[test], full.norm))
                 for v, (m, zm) in drop.items():
                     pred[f"{v}_broken"][li, d, test] = m.predict(
                         clf.broken(zm, m.norm, dead))
                     pred[f"{v}_masked"][li, d, test] = m.predict(clf.masked(zm, dead))
+        if record is not None:
+            record.append({"train": train, "test": test, "full": full,
+                           "relearned": relearned})
         log(f"  fold {int(f)} done")
     return pred, alphas
 
