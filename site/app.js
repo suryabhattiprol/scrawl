@@ -108,8 +108,8 @@ function render() {
     const same = common[loss];
     const hits = all.find(([i]) => i === truth)?.[1];
     sub = same === undefined ? "It goes on listening to them and reads zeros."
-      : same === truth ? `It answers “${letter}” to most attempts, so ${hits} of ${n} here is not skill.`
-      : `It reads zeros, and answers “${data.meta.characters[same]}” to most attempts.`;
+      : same === truth ? `Across all letters it mostly answers “${letter}”, so ${hits} of ${n} here is not skill.`
+      : `It reads zeros. Across all letters it mostly answers “${data.meta.characters[same]}”.`;
   } else if (mode === "masked") {
     const back = (pct("masked") - pct("broken")) / (full - pct("broken"));
     head = "Now it is told which electrodes are dead.";
