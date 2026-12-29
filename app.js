@@ -1,5 +1,5 @@
-import { INK, SAMPLES, fit, frames, layout, penColour, drawArrays, drawTrace, drawLetter, drawHero } from "./draw.js";
-import { buildWall, updateWall, drawWall, showChart, showNotes } from "./views.js";
+import { INK, SAMPLES, fit, frames, layout, penColour, drawArrays, drawTrace, drawLetter, drawHero } from "./draw.js?v=2";
+import { buildWall, updateWall, drawWall, showChart, showNotes } from "./views.js?v=2";
 
 const $ = (id) => document.getElementById(id);
 const GLYPH = { greaterThan: ">", comma: ",", apostrophe: "'", tilde: "~", questionMark: "?" };
