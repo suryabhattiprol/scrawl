@@ -8,8 +8,10 @@ which channels died, and one refit on the survivors.
 **Main finding.** With 75% of channels silenced, single-trial accuracy over 31
 characters is 9.2% when the decoder is not told (`broken`), 63.4% when it is
 told (`masked`) and 73.1% when it is refit (`relearned`). Full accuracy is
-86.3%. Most of the loss comes from the decoder not knowing which channels are
-dead. Refitting adds 9.7 points beyond that.
+86.3%. For naming, most of the loss comes from the decoder not knowing which
+channels are dead, and refitting adds 9.7 points beyond that. Drawings differ:
+at the same loss the median number of readable letters is 1 `broken`, 3.5
+`masked` and 10.5 `relearned`, so readable drawings mostly need refitting.
 
 These results come from a simulation on one participant, decoded offline. The
 planned analysis gate **did not pass**; see [The gate](#the-gate-failed-and-was-overridden).
@@ -53,6 +55,7 @@ python3 -m venv ~/.cache/scrawl/venv
 ~/.cache/scrawl/venv/bin/python analysis/export.py         # site/data/
 ~/.cache/scrawl/venv/bin/python analysis/check_export.py
 ~/.cache/scrawl/venv/bin/python analysis/test_leakage.py   # guesses on the site are out of fold
+~/.cache/scrawl/venv/bin/python analysis/test_shuffle.py   # why the shuffle check missed
 python3 docs/make_tables.py --check                        # tables below match summary.json
 ```
 
@@ -176,9 +179,10 @@ chosen knowing the exploratory numbers, so even a pass would not have been
 independent confirmation.
 
 The shuffled-label shortfall is below chance, not above it, so it does not point
-to information leaking into training. A likely cause is that labels were shuffled
-globally while folds stayed fixed, which the interval does not allow for. That
-explanation has not been tested.
+to information leaking into training. The cause is that labels were shuffled
+globally while folds stayed fixed, which unbalances the folds. Shuffling within
+each fold instead averages 3.3% ([`analysis/test_shuffle.py`](analysis/test_shuffle.py),
+run after the results were seen). The check still counts as failed.
 
 ## Limits
 
@@ -200,7 +204,8 @@ explanation has not been tested.
 We found no public electrode-loss demo on this dataset. The underlying question
 has been studied: [Vasko et al. 2022](https://doi.org/10.3389/fnins.2022.858377)
 simulated corrupted channels in another participant and another task, and found
-that masking them recovered most of what full retraining did.
+that masking them, combined with unsupervised weight updates, recovered most of the accuracy
+that full retraining did when up to 20 channels were corrupted.
 [Willett et al. 2023](https://doi.org/10.1038/s41586-023-06377-x), a speech
 decoding study, reports that removing any one electrode has a small effect.
 Sources and the facts taken from each are in [`docs/sources.md`](docs/sources.md).

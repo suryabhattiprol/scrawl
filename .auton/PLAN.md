@@ -195,3 +195,5 @@ If only 4 fails: carry on in "ranked guesses" mode, where steps 2 to 5 show the 
 ## Status
 
 - [x] 1 (gate failed narrowly, proceeding by amendment)  - [x] 2  - [x] 3  - [ ] 4  - [ ] 5  - [ ] 6
+
+Mode: swarm (from 2026-12-29 midday). Video on hold at Surya's request.

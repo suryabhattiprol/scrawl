@@ -69,9 +69,10 @@ writing.
 ## Results
 
 At 75% silenced, accuracy is 9.2% `broken`, 63.4% `masked` and 73.1%
-`relearned`, against 86.3% with all channels and 3.2% by chance. Most of the loss
-is the decoder not knowing which channels are dead. Refitting adds 9.7 points
-beyond masking at this level (1.4 to 22.2 over draws).
+`relearned`, against 86.3% with all channels and 3.2% by chance. For naming, most of
+the loss is the decoder not knowing which channels are dead. Refitting adds 9.7
+points beyond masking at this level (1.4 to 22.2 over draws). Drawings differ:
+readable letters mostly need refitting (table below).
 
 <!-- table:accuracy -->
 | Channels silenced | broken | masked | relearned | relearned minus masked (points) |
@@ -123,9 +124,9 @@ conditions. Two failed. Refitting added 9.7 points beyond masking where at least
 10 were required, and shuffled labels averaged 2.7%, below a 99% chance interval
 of 2.9% to 3.6%. The AI agent coordinating the build decided to proceed after
 seeing these results; no number or threshold was changed. The 10-point rule had
-itself replaced a 30-point rule after an exploratory run. We suspect the shuffle
-shortfall comes from shuffling labels with folds held fixed, but have not tested
-that.
+itself replaced a 30-point rule after an exploratory run. The shuffle shortfall
+comes from shuffling labels with folds held fixed, which unbalances them:
+shuffling within folds, run afterwards, averages 3.3%.
 
 ## What is original
 
@@ -134,7 +135,9 @@ arrays in their true geometry beside a letter being drawn, where a visitor
 silences channels, then masks them, then relearns, and sees which step earned
 which gain. We found no public electrode-loss demo on this dataset. The question
 itself is not new: Vasko et al. (2022) found, in another participant and task,
-that masking corrupted channels recovered most of what full retraining did.
+that masking corrupted channels, combined with unsupervised weight updates,
+recovered most of the accuracy
+that full retraining did when up to 20 channels were corrupted.
 
 ## Potential impact
 
@@ -143,8 +146,8 @@ population. For people who design decoders, it is a reminder to report a masked
 baseline before crediting retraining. WHO estimates that over 15 million people
 live with spinal cord injury. If implanted interfaces come into wide use, and if
 findings like these hold in live use and in more people, then detecting dead
-channels and masking them could be a cheap first response, with refitting adding
-to it. Neither condition has been shown here.
+channels and masking them could be a cheap first response for naming letters, with
+refitting adding to it and needed for most readable drawings. Neither condition has been shown here.
 
 ## Limits
 
