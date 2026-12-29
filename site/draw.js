@@ -98,6 +98,7 @@ export function drawArrays(g, w, h, data, s, n, out = 1) {
   const gap = w * 0.06, label = 24;
   const side = Math.min((w - gap) / 2, h - label);
   const x0 = (w - side * 2 - gap) / 2, y0 = (h - side - label) / 2;
+  if (side <= 0) return; // canvas not laid out yet, as in a hidden tab
   const pitch = side / 10.4, r = pitch * 0.47;
 
   g.textAlign = "center";
