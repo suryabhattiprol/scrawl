@@ -1,6 +1,22 @@
-<!-- Paste each section into Devpost. Not yet submitted. No demo video. -->
+<!-- Devpost text. Name: Scrawl. Draft filled in, not yet submitted. -->
 
 # Scrawl: what a motor-cortex decoder loses when electrodes go silent
+
+## Inspiration
+
+A man paralysed from the neck down can still produce handwriting signals strong enough to decode (Willett et al., 2021). That result is remarkable, and it depends on 192 electrodes in his brain continuing to work. Electrodes do not all keep working. I wanted to see what that does to the letters, and how much of the damage is lost information rather than software that simply has not been told.
+
+## What it does
+
+The project is an interactive, step-by-step view of one question. A visitor sees
+where the implant sits, inspects single electrodes, watches a letter being
+decoded, silences electrodes, then masks them, then relearns, compares all 26
+letters side by side, and ends on the results, the method and the real-world stakes.
+We found no public electrode-loss demo on this dataset. The question
+itself is not new: Vasko et al. (2022) found, in another participant and task,
+that masking corrupted channels, combined with unsupervised weight updates,
+recovered most of the accuracy
+that full retraining did when up to 20 channels were corrupted.
 
 ## Scientific background
 
@@ -34,7 +50,7 @@ hold it at its usual level so that it adds nothing. It can also be refit so that
 the surviving channels, which carry overlapping information, are reweighted.
 These are separate remedies, and this project measures them separately.
 
-## Method
+## How I built it: method
 
 Data: Willett et al. (2021), one session, 31 characters with 27 attempts each
 (837 attempts), released under CC0.
@@ -126,17 +142,17 @@ itself replaced a 30-point rule after an exploratory run. The shuffle shortfall
 comes from shuffling labels with folds held fixed, which unbalances them:
 shuffling within folds, run afterwards, averages 3.3%.
 
-## What is original
+## Challenges
 
-The project is an interactive, step-by-step view of one question. A visitor sees
-where the implant sits, inspects single electrodes, watches a letter being
-decoded, silences electrodes, then masks them, then relearns, compares all 26
-letters side by side, and ends on the results, the method and the real-world stakes.
-We found no public electrode-loss demo on this dataset. The question
-itself is not new: Vasko et al. (2022) found, in another participant and task,
-that masking corrupted channels, combined with unsupervised weight updates,
-recovered most of the accuracy
-that full retraining did when up to 20 channels were corrupted.
+- **A planned check failed.** Two of four conditions set before building the interface did not pass. The details are under Results, and the site says so too.
+- **Crediting the right remedy.** Comparing relearning with an untold decoder would have made relearning look far more useful than it is for naming letters. The masked condition separates the two.
+- **Making it understandable.** The interface went through several redesigns: fewer words, ten short steps, real recordings you can break yourself, and hover notes for the detail.
+
+## What I learned
+
+- For naming letters, most of the loss at 75% comes from the decoder not knowing which channels are dead.
+- Readable drawings are different: they mostly need refitting.
+- A negative or borderline result is still a result, as long as it is reported as one.
 
 ## Potential impact
 
@@ -158,12 +174,6 @@ refitting adding to it and needed for most readable drawings. Neither condition 
 - Drawings average 27 attempts and do not reflect single-attempt performance.
 - 31 isolated characters, not sentences.
 - No claim about implant lifespan or clinical benefit.
-
-## Project materials
-
-- Live site: https://suryabhattiprol.github.io/scrawl/
-- Code, analysis protocol and results: https://github.com/suryabhattiprol/scrawl
-- Data (CC0): https://zenodo.org/records/4695519
 
 ## References
 
@@ -191,10 +201,12 @@ refitting adding to it and needed for most readable drawings. Neither condition 
 9. World Health Organization. Spinal cord injury, fact sheet. 16 April 2024.
    https://www.who.int/news-room/fact-sheets/detail/spinal-cord-injury
 
+## Project materials
+
+- Live site: https://suryabhattiprol.github.io/scrawl/
+- Code, analysis protocol and results: https://github.com/suryabhattiprol/scrawl
+- Data (CC0): https://zenodo.org/records/4695519
+
 ## AI disclosure
 
-One entrant directed Claude Code, Anthropic's coding agent, running Claude
-models. Claude was used for idea generation, planning, literature checks, the
-analysis protocol, the analysis code and tests, the website, and the writing,
-including this text. Claude agents reviewed each other's work, and the decision
-to proceed past the failed check was made by the coordinating agent.
+One entrant directed Claude Code, Anthropic's coding agent, running Claude models. Claude was used for idea generation, planning, literature checks, the analysis protocol, the analysis code and tests, the website, and the writing, including this text. Claude agents reviewed each other's work, and the decision to proceed past the failed check was made by the coordinating agent. My own part: I chose the project, set what the site should do, reviewed each version and asked for the design changes and fixes.
