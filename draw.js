@@ -353,13 +353,10 @@ export function drawHero(g, w, h, data, fr, letter, n, clock, moving) {
     { template: false });
 
   const fs = Math.max(12, Math.min(16, size / 13));
-  names.forEach(([title, note], i) => {
+  names.forEach(([title], i) => {
     const [x, y] = at(i), top = y + size * 0.42;
     g.fillStyle = INK.text;
     g.font = `600 ${fs}px Atkinson, sans-serif`;
     g.fillText(title, x, top);
-    g.fillStyle = INK.muted;
-    g.font = `${fs - 1}px Atkinson, sans-serif`;
-    g.fillText(note, x, top + fs * 1.35);
   });
 }

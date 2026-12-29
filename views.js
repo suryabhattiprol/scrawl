@@ -1,5 +1,5 @@
 // The last two steps: all 26 drawings at once, and the evidence.
-import { INK, SAMPLES, fit, drawLetter } from "./draw.js?v=9";
+import { INK, SAMPLES, fit, drawLetter } from "./draw.js?v=10";
 
 const $ = (id) => document.getElementById(id);
 const pc = (v) => Math.round(v * 100);
@@ -24,9 +24,7 @@ export function updateWall(data, s) {
     b.style.setProperty("--c", s.loss ? INK[s.mode] : INK.signal);
     b.setAttribute("aria-label", `${b.dataset.c}: ${readable ? "readable" : "not readable"}. Open this letter.`);
   }
-  const median = s.loss ? data.evidence.readable.by_condition[s.mode][s.loss].readable_letters_median : null;
-  $("count").innerHTML = `<b>${ok} of 26</b> readable`
-    + (median === null ? "" : `<br>median of 30 random losses: ${median}`);
+  $("count").innerHTML = `<b>${ok} of 26</b> readable`;
 }
 
 export function drawWall(data, fr, s, n) {
