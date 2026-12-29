@@ -135,6 +135,16 @@ If only 4 fails: carry on in "ranked guesses" mode, where steps 2 to 5 show the 
 **Check**: yes (taste rules, claim wording, numbers against results).
 **Complexity**: standard.
 
+### Step 3 record (2026-12-28): DONE (fresh-agent comprehension check not run)
+
+**Made:** `site/{index.html,style.css,app.js,draw.js,evidence.js,DESIGN.md,fonts/}`. Plain ES modules, no build. Bricolage Grotesque and Atkinson Hyperlegible Next (OFL, self-hosted, from the @fontsource npm packages, licences beside them). Run: `python3 -m http.server 8765 -d site` then http://127.0.0.1:8765/
+
+**Controls:** left/right letter, up/down loss, M mask, R retrain, E evidence, Enter next step, space replay; all clickable. M or R with nothing lost goes to 75%. Hook: `?letter=&loss=&mode=&t=` (t in recorded seconds, 0 to 1.5) and `?view=evidence`. `drawArrays` and `drawInk` in `draw.js` are pure functions of (state, sample) for the video.
+
+**Shown:** 9 / 63 / 73 are means over 30 draws; drawn-letter counts appear only on the evidence screen, as medians. The evidence screen states that the 10-point retraining mark was missed (9.7) and that zero-fill dropout training holds 52% without being told. Playback is half speed. A decoded stroke that would leave the page zooms that view out.
+
+**Verify:** in the browser at 1280x720, 1440x900, 1920x1080, 390x844, 375x667 and 844x390, screenshots looked at; no page scroll; every button and key drove the expected state; only local requests; evidence.json accuracies equal summary.json; no em dashes. The only console errors came from my synthetic key events on `window`, fixed with `closest?.`. Not tested: a real touch device, reduced motion (code path only), a browser other than the pane's. The fresh-agent screenshot test was not run (this agent does not spawn agents); the step 3 checker should do it.
+
 ## Step 4. Writing: README, Devpost text, references
 
 **What**
@@ -184,4 +194,4 @@ If only 4 fails: carry on in "ranked guesses" mode, where steps 2 to 5 show the 
 
 ## Status
 
-- [x] 1 (gate failed narrowly, proceeding by amendment)  - [x] 2  - [ ] 3  - [ ] 4  - [ ] 5  - [ ] 6
+- [x] 1 (gate failed narrowly, proceeding by amendment)  - [x] 2  - [x] 3  - [ ] 4  - [ ] 5  - [ ] 6
