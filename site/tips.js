@@ -1,5 +1,5 @@
 // Small description boxes. All their text lives here.
-import { layout, heroCells } from "./draw.js?v=7";
+import { layout, heroCells } from "./draw.js?v=8";
 
 const $ = (id) => document.getElementById(id);
 const MODE = {
@@ -9,7 +9,7 @@ const MODE = {
 };
 const STEPTIP = ["What the project is about.", "The raw brain activity.", "The activity turned into a drawing.",
   "What happens when sensors break.", "Tell the software which ones broke.", "Let the software practise again.",
-  "All 26 drawings side by side.", "The numbers and the limits.", "How the numbers were produced."];
+  "All 26 drawings side by side.", "The numbers and the limits.", "How the numbers were produced.", "Why this matters outside the lab."];
 const HERO = [
   ["Motor cortex", "The part of the brain that plans and controls movement. The two white squares mark the implant, in the area for the hand."],
   ["Two electrode arrays", "Each is about 4 mm wide and holds 96 electrodes, 192 in all. Each electrode picks up electrical spikes from nearby brain cells."],
@@ -92,7 +92,7 @@ const RULES = [
   ["#dropbtn", () => ["Another defence", "Software can also be trained from the start to expect random sensor failures."]],
   ["#notes summary", () => ["More detail", "Click to open or close."]],
   ["#rail button", (el) => [el.getAttribute("aria-label"), STEPTIP[[...el.parentNode.children].indexOf(el)]]],
-  ["#stepno", () => ["Where you are", "Nine short steps. Use the arrow keys, the bottom buttons or the bar at the top."]],
+  ["#stepno", () => ["Where you are", "Ten short steps. Use the arrow keys, the bottom buttons or the bar at the top."]],
   [".name", () => ["Scrawl", "Go back to the start."]],
 ];
 

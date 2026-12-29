@@ -15,7 +15,7 @@ from it, and nothing more. Project results are not here; they come from
 | Vasko et al. 2022, Frontiers in Neuroscience. https://doi.org/10.3389/fnins.2022.858377 | Full text, PMC9096265 | One participant with tetraplegia, 96-channel array, movement cues. Corrupted channels were simulated. Masking them, with unsupervised updates, came close to retraining from scratch. |
 | Willett et al. 2023, Nature. https://doi.org/10.1038/s41586-023-06377-x | Full text, PMC10468393 | Offline, zeroing any one electrode raised phoneme error rate by under 1%. A different participant and task. It does not test large-scale loss. |
 | Popular Science, 21 May 2024. https://www.popsci.com/health/neuralink-wire-detachment/ | Article | Estimated 85% of threads detached in Neuralink's first recipient; performance issues remedied by a software update, as the recipient described. A news report, not peer reviewed. |
-| WHO fact sheet, 16 April 2024. https://www.who.int/news-room/fact-sheets/detail/spinal-cord-injury | Page | "Globally, over 15 million people are living with spinal cord injury (SCI)." For the video's opening figure. This counts spinal cord injury, not paralysis. |
+| WHO fact sheet, 16 April 2024. https://www.who.int/news-room/fact-sheets/detail/spinal-cord-injury | Page | "Globally, over 15 million people are living with spinal cord injury (SCI)." For the video's opening figure and the site's Impact page. The Hahn and Popular Science figures are on that page too. This counts spinal cord injury, not paralysis. |
 
 Not used: the sciety page for the BrainGate preprint (superseded by the journal
 version above).
