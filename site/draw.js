@@ -91,7 +91,7 @@ export function drawInk(g, w, h, data, fr, s, n) {
 export function drawArrays(g, w, h, data, s, n, out = 1) {
   g.clearRect(0, 0, w, h);
   const { electrodes, silenced, arrays } = data.meta;
-  const dead = new Set(silenced[s.loss]);
+  const dead = new Set(silenced[s.loss]), was = new Set(silenced[s.from ?? 0]);
   const act = data.activity[s.letter];
   const i0 = Math.max(0, Math.min(75, Math.floor(n))), i1 = Math.min(75, i0 + 1);
   const f = Math.max(0, Math.min(1, n - i0));
@@ -116,7 +116,7 @@ export function drawArrays(g, w, h, data, s, n, out = 1) {
   electrodes.forEach(([a, mx, my], e) => {
     const x = x0 + a * (side + gap) + side / 2 + (mx - 1.8) / 0.4 * pitch;
     const y = y0 + side / 2 - (my - 1.8) / 0.4 * pitch;
-    const gone = dead.has(e) && out * 192 >= e;
+    const gone = dead.has(e) && (was.has(e) || out * 192 >= e);
     if (gone && s.mode === "broken") {
       // reads zero, but the decoder still listens to it
       g.strokeStyle = INK.broken;
