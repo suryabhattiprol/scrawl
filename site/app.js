@@ -1,13 +1,13 @@
-import { INK, SAMPLES, fit, frames, layout, penColour, drawArrays, drawTrace, drawLetter, drawHero } from "./draw.js?v=6";
-import { buildWall, updateWall, drawWall, showChart, showNotes } from "./views.js?v=6";
-import { initTips } from "./tips.js?v=6";
+import { INK, SAMPLES, fit, frames, layout, penColour, drawArrays, drawTrace, drawLetter, drawHero } from "./draw.js?v=7";
+import { buildWall, updateWall, drawWall, showChart, showNotes } from "./views.js?v=7";
+import { initTips } from "./tips.js?v=7";
 
 const $ = (id) => document.getElementById(id);
 const GLYPH = { greaterThan: ">", comma: ",", apostrophe: "'", tilde: "~", questionMark: "?" };
 const LEVELS = [0, 25, 50, 75, 85, 95];
 const MODES = ["broken", "masked", "relearned"];
 const STEPS = [["intro", "Start"], ["signals", "Signals"], ["write", "Writing"], ["damage", "Damage"],
-  ["tell", "Warn it"], ["retrain", "Relearn"], ["wall", "All letters"], ["evidence", "Results"]];
+  ["tell", "Warn it"], ["retrain", "Relearn"], ["wall", "All letters"], ["evidence", "Results"], ["method", "Method"]];
 const HINTS = {
   intro: "Use the arrow keys or the Next button",
   signals: "Point at or tap any sensor to see its signal",
@@ -17,6 +17,7 @@ const HINTS = {
   retrain: "Click the choices to compare",
   wall: "Click a drawing to open it",
   evidence: "Point at the chart to read a value",
+  method: "Point at or tap a card for the technical detail",
 };
 const SAMPLE_MS = 34, HOLD_MS = 1400;
 
@@ -169,6 +170,7 @@ function copy() {
         "The catch: it needs new practice where the intended letter is known."];
       return ["Now let the software relearn.", `It practises again using the ${total - lost} sensors that still work.`];
     case "wall": return ["Which letters can still be read?", "A highlighted box means the drawing is clear enough to tell apart from other characters."];
+    case "method": return ["How we did it", "Six stages, from the recordings to the two scores."];
     default: return ["Knowing what broke recovers most of the guessing. Clear drawings mostly need relearning.",
       "Letters guessed correctly as more sensors break. Higher is better."];
   }
@@ -177,8 +179,8 @@ function copy() {
 function render() {
   const { letter, loss, mode } = state, key = step();
   document.body.dataset.step = key;
-  const view = key === "intro" || key === "wall" || key === "evidence" ? key : "lab";
-  for (const id of ["intro", "lab", "wall", "evidence"]) $(id).hidden = id !== view;
+  const view = ["intro", "wall", "evidence", "method"].includes(key) ? key : "lab";
+  for (const id of ["intro", "lab", "wall", "evidence", "method"]) $(id).hidden = id !== view;
 
   const [head, sub] = copy();
   $("headline").textContent = head;
@@ -256,7 +258,7 @@ function tick(now) {
     const span = SAMPLES * SAMPLE_MS + HOLD_MS, k = still.matches ? 0 : Math.floor(since / span);
     drawHero(...fit($("hero")), data, fr, data.meta.demo_order[k % 5], n, now, !still.matches);
   } else if (key === "wall") drawWall(data, fr, state, n);
-  else if (key !== "evidence") {
+  else if (key !== "evidence" && key !== "method") {
     drawArrays(...fit($("arrays")), data, state, n, out, key === "signals" ? state.pick : null, still.matches ? 0 : now);
     const [g, w, h] = fit($("ink"));
     if (key === "signals") drawTrace(g, w, h, data, state.letter, state.pick, n);

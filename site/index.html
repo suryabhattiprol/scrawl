@@ -7,8 +7,8 @@
 <title>Scrawl: losing electrodes in a brain implant</title>
 <meta name="description" content="Watch a brain implant read handwriting, break it, and see how much software can get back.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f1622'/%3E%3Cpath d='M23 9C17 4 7 8 7 17s10 12 17 6' fill='none' stroke='%236cb4f5' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=6">
-<script type="module" src="app.js?v=6"></script>
+<link rel="stylesheet" href="style.css?v=7">
+<script type="module" src="app.js?v=7"></script>
 </head>
 <body data-step="intro">
 <header>
@@ -101,6 +101,46 @@
       <button id="dropbtn" class="chip" aria-pressed="false">Compare software trained to expect breakage</button>
       <div id="notes"></div>
     </aside>
+  </section>
+
+  <section id="method" class="view" hidden>
+    <ol id="flow">
+      <li data-m="data" tabindex="0">
+        <h2>Record</h2>
+        <p class="num">837<span>attempts</span></p>
+        <p>T5 tried to write 31 characters, 27 times each, while 192 sensors listened.</p>
+      </li>
+      <li data-m="prep" tabindex="0">
+        <h2>Prepare</h2>
+        <p class="num">1.5<span>seconds</span></p>
+        <p>We keep the signal just after he is told to write, and smooth out the jitter.</p>
+      </li>
+      <li data-m="break" tabindex="0">
+        <h2>Break</h2>
+        <p class="num">30<span>random trials</span></p>
+        <p>We switch off 25% to 95% of the sensors in software, in 30 different random orders.</p>
+      </li>
+      <li data-m="three" tabindex="0">
+        <h2>Compare</h2>
+        <p class="num">3<span>situations</span></p>
+        <p>Software unaware, software told which sensors broke, and software that relearned.</p>
+      </li>
+      <li data-m="name" tabindex="0">
+        <h2>Guess the letter</h2>
+        <p class="num">9<span>rounds</span></p>
+        <p>The software names single attempts it did not learn from.</p>
+      </li>
+      <li data-m="draw" tabindex="0">
+        <h2>Draw the letter</h2>
+        <p class="num">26<span>letters</span></p>
+        <p>Each is drawn by software that never saw that letter while learning.</p>
+      </li>
+    </ol>
+    <div id="honest">
+      <p><b>Planned first.</b> The settings were written down before the first full run. One pass rule had been changed after an early trial run, and we still missed it.</p>
+      <p><b>Simulated.</b> No sensor really failed. This is one person, analysed after the recordings were made.</p>
+      <p><a href="https://github.com/suryabhattiprol/scrawl/blob/main/analysis/PROTOCOL.md" target="_blank" rel="noopener">Full protocol</a> and <a href="https://github.com/suryabhattiprol/scrawl" target="_blank" rel="noopener">code</a></p>
+    </div>
   </section>
 </main>
 
