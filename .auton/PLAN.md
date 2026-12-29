@@ -64,6 +64,31 @@ If only 4 fails: carry on in "ranked guesses" mode, where steps 2 to 5 show the 
 **Check**: yes (leakage, whether the three conditions are compared fairly and named consistently, whether the protocol, including the rule change, was committed before the full run).
 **Complexity**: standard.
 
+### Step 1 record (2026-12-28): BLOCKED, gate FAIL (conditions 2 and 3). Run stopped as the gate says.
+
+**Made:** private repo github.com/suryabhattiprol/scrawl; `.gitignore`, README stub, `analysis/PROTOCOL.md` (committed before any run), `download.py`, `data.py`, `inspect_data.py`, `classifier.py`, `strokes.py`, `run.py`, `report.py`, `test_isolation.py`, `analysis/results/{summary.json,GATE.md,contact_sheet.png}`. Predictions are in `~/.cache/scrawl/derived/`.
+
+**Gate** (`analysis/results/GATE.md`):
+1. PASS. 86.3% held-out single-trial accuracy, 837 attempts.
+2. FAIL. Relearned minus masked at 75% loss: 9.7 points against >= 10 (SD 3.9 over 30 draws, range 1.4 to 22.2). Broken 9.2%, masked 63.4%, relearned 73.1%.
+3. FAIL. Shuffled-label mean 2.7% against a 99% interval of 2.9 to 3.6%. It is below chance, not above; 18 of 20 shuffles are under 1/31.
+4. PASS. 10 of 26 letters readable with all channels; median at 75% loss broken 1, masked 3.5, relearned 10.5.
+
+**Also found:**
+- Dropout-trained (mean fill), masked input, at 75% loss: 67.0%, above plain masked (63.4%), below relearned (73.1%). With broken input 9.7%. Zero-fill variant: 59.7% masked input, 51.5% broken input.
+- Leave-one-block-out (secondary, not the gate): 85.3% all channels; at 75% broken 9.1%, masked 59.1%, relearned 71.7%.
+- Preparatory activity 25.8% (chance 3.2%).
+- Cue-by-block table: every character has 3 attempts in each of 9 blocks.
+- Contact sheet by eye: broken 75% drawings collapse to near-straight lines. b, c, d, h, i, j, l, q, r are recognisable with all channels; v is marginal. The readability rule can be met by a straight line for stroke-like letters (i is flagged readable even when broken).
+
+**Condition 3, likely cause (hypothesis, not tested):** labels are permuted globally while folds stay fixed, so a label over-represented in a test fold is under-represented in its training set, which biases cross-validation slightly below chance. The binomial interval does not allow for this. It does not point to leakage, which would push accuracy above chance. Changing the shuffle scheme or the interval now would be a change made after seeing the result.
+
+**Verify:** a second run into an empty results folder gave byte-identical `summary.json`, `GATE.md` and contact sheet; `test_isolation.py` passes (held-out trials, and the held-out character's data and template, leave normaliser, penalty and weights unchanged); GATE.md is generated from summary.json; `git ls-files` has no `.mat`; GitHub reports private.
+
+**Deviations:** `inspect.py` is named `inspect_data.py` (the planned name shadows a standard-library module numpy imports); channel count at 85% loss corrected from 162 to 163 in PROTOCOL.md before the first run; warped-data comparison not done (optional); two dropout variants reported instead of one. The first run's numbers were not used to change any setting.
+
+**Needs a decision:** whether to stop, or to amend the gate. Any amendment to condition 2 or 3 would be made after seeing results and must be recorded as such. Steps 2 onward were not started.
+
 ## Step 2. Export the states the site plays
 
 **What**
