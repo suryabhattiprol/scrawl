@@ -98,6 +98,19 @@ def gate_markdown(s):
         "masking alone provides. The 10-point threshold was chosen knowing these "
         "numbers, so a pass is a go/no-go decision, not independent confirmation.",
         "",
+        "## Amendment (decided after seeing the result)",
+        "",
+        "The gate above failed, narrowly: condition 2 gave "
+        f"{pts(g2['value'])} against >= 10 points, and condition 3 gave "
+        f"{pct(g3['value'])}, slightly below its interval. The orchestrator "
+        "decided to proceed anyway. This was decided after seeing the result. "
+        "No number, threshold or verdict above is changed.",
+        "",
+        f"What may be said at 75% loss: broken {pct(g2['broken'])}, masked "
+        f"{pct(g2['masked'])}, relearned {pct(g2['relearned'])}. Most of the loss "
+        "is the decoder not knowing which channels are dead. Never imply that "
+        "retraining does the large recovery.",
+        "",
     ]
     return "\n".join(lines)
 

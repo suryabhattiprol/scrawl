@@ -35,3 +35,9 @@ Readable letters with all channels: b, c, d, h, i, j, l, q, r, v. Own template r
 ## Rule change (condition 2)
 
 Condition 2 was changed after seeing data. An exploratory ridge run (31 characters, train-only normalisation, few draws, approximate, not from this code) gave: all channels 84%; at 75% loss broken 8%, masked 49%, relearned 69%. Across 10 settings, relearned minus masked never exceeded about 20 points. The spec's rule, "refit minus frozen >= 30 points", did not say which frozen baseline it meant: against masked it would fail, against broken it would pass while crediting refitting with gains that masking alone provides. The 10-point threshold was chosen knowing these numbers, so a pass is a go/no-go decision, not independent confirmation.
+
+## Amendment (decided after seeing the result)
+
+The gate above failed, narrowly: condition 2 gave 9.7 points against >= 10 points, and condition 3 gave 2.7%, slightly below its interval. The orchestrator decided to proceed anyway. This was decided after seeing the result. No number, threshold or verdict above is changed.
+
+What may be said at 75% loss: broken 9.2%, masked 63.4%, relearned 73.1%. Most of the loss is the decoder not knowing which channels are dead. Never imply that retraining does the large recovery.
