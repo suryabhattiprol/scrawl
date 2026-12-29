@@ -1,7 +1,7 @@
-import { INK, SAMPLES, fit, frames, layout, penColour, drawArrays, drawTrace, drawLetter, drawHero } from "./draw.js?v=9";
-import { buildWall, updateWall, drawWall, showChart, showNotes } from "./views.js?v=9";
-import { initTips } from "./tips.js?v=9";
-import { buildStory } from "./story.js?v=9";
+import { INK, SAMPLES, fit, frames, layout, penColour, drawArrays, drawTrace, drawLetter, drawHero } from "./draw.js?v=10";
+import { buildWall, updateWall, drawWall, showChart, showNotes } from "./views.js?v=10";
+import { initTips } from "./tips.js?v=10";
+import { buildStory } from "./story.js?v=10";
 
 const $ = (id) => document.getElementById(id);
 const GLYPH = { greaterThan: ">", comma: ",", apostrophe: "'", tilde: "~", questionMark: "?" };
@@ -9,18 +9,7 @@ const LEVELS = [0, 25, 50, 75, 85, 95];
 const MODES = ["broken", "masked", "relearned"];
 const STEPS = [["intro", "Start"], ["signals", "Signals"], ["write", "Writing"], ["damage", "Damage"],
   ["tell", "Warn it"], ["retrain", "Relearn"], ["wall", "All letters"], ["evidence", "Results"], ["method", "Method"], ["impact", "Impact"]];
-const HINTS = {
-  intro: "Use the arrow keys or the Next button",
-  signals: "Point at or tap any sensor to see its signal",
-  write: "Drag the slider to replay the letter slowly",
-  damage: "Try breaking more or fewer sensors",
-  tell: "Click the choices to compare",
-  retrain: "Click the choices to compare",
-  wall: "Click a drawing to open it",
-  evidence: "Point at the chart to read a value",
-  method: "Point at or tap a card for the technical detail",
-  impact: "Each figure links to its source",
-};
+const STEP_COLOURS = ["#6cb4f5", "#5cc6e8", "#55cfc4", "#59c49c", "#9ccc70", "#e3b261", "#eb9466", "#ee7078", "#d77fc0", "#a98ce8"];
 const SAMPLE_MS = 34, HOLD_MS = 1400;
 
 const still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -65,6 +54,7 @@ async function init() {
   }
   STEPS.forEach(([, name], i) => {
     const b = document.createElement("button");
+    b.style.setProperty("--step", STEP_COLOURS[i]);
     b.innerHTML = `<i></i><span>${name}</span>`;
     b.setAttribute("aria-label", name);
     b.onclick = () => go(i);
@@ -106,7 +96,6 @@ function go(i) {
   else if (key === "retrain") { set({ loss: lost, mode: "masked" }); later(1900, { mode: "relearned" }); }
   else if (key === "wall") { set({ loss: lost, mode: "broken" }); later(2200, { mode: "relearned" }); }
   else set({});
-  $("hint").textContent = HINTS[key];
   document.querySelector(".say").classList.remove("swap");
   void document.body.offsetWidth;
   document.querySelector(".say").classList.add("swap");
@@ -147,49 +136,47 @@ function copy() {
   const drawsMore = () => med("relearned") - med("masked") > med("masked") - med("broken");
   switch (step()) {
     case "intro": return ["This is T5. He writes with his brain.",
-      "A spinal cord injury in 2007 took almost all movement below his neck. Sensors in his brain let a computer read what he tries to do with his hand. What if some of them break?"];
-    case "signals": return [`T5 tries to write “${letter}”. ${total} sensors listen.`,
-      "Each sensor (an electrode) picks up nearby brain cells firing. A bigger dot means more firing."];
-    case "write": return ["Software turns those signals into pen strokes.",
-      "The dotted line is the shape T5 was asked to write. The solid line is what the software read from his brain."];
+      "A 2007 spinal cord injury paralysed him. What happens if the sensors in his brain break?"];
+    case "signals": return [`T5 tries to write “${letter}”. ${total} sensors listen.`, "A bigger dot means more brain activity."];
+    case "write": return ["Software turns signals into pen strokes.", "Dotted: the target. Solid: what it read."];
     case "damage": {
-      if (!loss) return ["Now break some sensors.", "Real sensors can fail over time. Here we switch them off ourselves."];
+      if (!loss) return ["Now break some sensors.", "We switch them off ourselves."];
       const all = data.states[letter].levels[loss].broken.guesses;
       const truth = data.meta.characters.indexOf(letter), same = common[loss];
       return [`${lost} of ${total} sensors break, and the software doesn’t know.`,
-        same === undefined ? "It still listens to the broken ones, which now send nothing."
+        same === undefined ? "It still trusts them."
           : same === truth ? `Whatever the letter, it mostly answers “${letter}”, so getting ${all.find(([i]) => i === truth)?.[1]} of ${n} right here is not skill.`
-          : `It still listens to the broken ones. Whatever the letter, it mostly answers “${data.meta.characters[same]}”.`];
+          : `Whatever the letter, it mostly answers “${data.meta.characters[same]}”.`];
     }
     case "tell":
       if (!loss) return ["Nothing is broken yet.", "Choose how many sensors to break."];
-      if (mode === "broken") return ["What if the software knew which sensors broke?", "Same damage, same software."];
+      if (mode === "broken") return ["What if it knew which ones broke?", "Same damage, same software."];
       if (mode === "masked") return [`Just telling it raises correct letters from ${pct("broken")}% to ${pct("masked")}%.`,
-        `It ignores the broken sensors and learns nothing new. With no damage it scored ${full}%.`];
-      return [`After relearning: ${pct("relearned")}% correct.`, "It practised again using only the working sensors."];
+        `It just ignores them. With no damage: ${full}%.`];
+      return [`After relearning: ${pct("relearned")}% correct.`, "It practised with the working sensors."];
     case "retrain":
       if (!loss) return ["Nothing is broken yet.", "Choose how many sensors to break."];
       if (mode === "relearned") return [`Relearning raises correct letters to ${pct("relearned")}%${drawsMore() ? ", and helps the drawing far more" : ""}.`,
-        "The catch: it needs new practice where the intended letter is known."];
-      return ["Now let the software relearn.", `It practises again using the ${total - lost} sensors that still work.`];
-    case "wall": return ["Which letters can still be read?", "A highlighted box means the drawing is clear enough to tell apart from other characters."];
-    case "method": return ["How we did it", "Six stages, from the recordings to the two scores."];
-    case "impact": return ["Why it matters", "If brain implants are to help people for years, they have to cope with losing sensors."];
+        "The catch: it needs new practice."];
+      return ["Now let it relearn.", `It practises with the ${total - lost} sensors left.`];
+    case "wall": return ["Which letters can still be read?", "Lit boxes are readable."];
+    case "method": return ["How we did it", ""];
+    case "impact": return ["Why it matters", "Implants need to survive losing sensors."];
     default: return ["Knowing what broke recovers most of the guessing. Clear drawings mostly need relearning.",
-      "Letters guessed correctly as more sensors break. Higher is better."];
+      "Letters guessed correctly. Higher is better."];
   }
 }
 
 function render() {
   const { letter, loss, mode } = state, key = step();
   document.body.dataset.step = key;
+  document.body.style.setProperty("--here", STEP_COLOURS[state.step]);
   const view = ["intro", "wall", "evidence", "method", "impact"].includes(key) ? key : "lab";
   for (const id of ["intro", "lab", "wall", "evidence", "method", "impact"]) $(id).hidden = id !== view;
 
   const [head, sub] = copy();
   $("headline").textContent = head;
   $("sub").textContent = sub;
-  $("stepno").textContent = `Step ${state.step + 1} of ${STEPS.length}`;
   [...$("rail").children].forEach((b, i) => {
     b.classList.toggle("done", i < state.step);
     if (i === state.step) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
@@ -203,19 +190,19 @@ function render() {
   if (view !== "lab") return;
 
   for (const b of $("letters").children) b.setAttribute("aria-current", b.dataset.c === letter);
-  $("arraycap").textContent = !loss ? "Bigger dot: more brain activity right now"
-    : mode === "broken" ? "Red rings: broken, but the software still listens"
-    : mode === "masked" ? "Yellow crosses: broken and ignored" : "Green dots: the working sensors it relearned from";
+  $("arraycap").textContent = !loss ? ""
+    : mode === "broken" ? "Red: broken"
+    : mode === "masked" ? "Yellow: ignored" : "Green: relearned from";
   const swatch = (colour, text, style = "solid") => `<span><i style="border-top:3px ${style} ${colour}"></i>${text}</span>`;
-  const names = { broken: "software unaware", masked: "software told", relearned: "after relearning" };
-  let legend = swatch(penColour(state), loss ? names[mode] : "read from his brain");
+  const names = { broken: "unaware", masked: "told", relearned: "relearned" };
+  let legend = swatch(penColour(state), loss ? names[mode] : "decoded");
   if (loss && mode !== "broken") {
     const g = mode === "masked" ? "broken" : "masked";
     legend += swatch(INK[g] + "66", names[g]);
   }
   $("papertitle").textContent = key === "signals" ? "One sensor over time" : "What the software draws";
-  $("legend").innerHTML = key === "signals" ? "Averaged over 27 tries, starting when he was told to write"
-    : legend + swatch(INK.muted, "shape he was asked to write", "dotted");
+  $("legend").innerHTML = key === "signals" ? ""
+    : legend + swatch(INK.muted, "target", "dotted");
 
   const n = data.meta.attempts_per_character, truth = data.meta.characters.indexOf(letter);
   const all = data.states[letter].levels[loss][mode].guesses;
@@ -231,7 +218,7 @@ function render() {
 function renderScore(loss, mode) {
   const ev = data.evidence, pct = (m, l) => Math.round(ev.accuracy[m][l].mean * 100);
   const full = pct("masked", 0), rows = $("rows");
-  const names = ["Software unaware", "Software told", "After relearning"];
+  const names = ["Unaware", "Told", "Relearned"];
   if (!rows.children.length) rows.innerHTML = MODES.map((m) =>
     `<div class="row"><span></span><div class="track"><i style="background:${INK[m]};width:0"></i><em></em></div><output></output></div>`).join("");
   [...rows.children].forEach((row, k) => {

@@ -1,5 +1,5 @@
 // Small description boxes. All their text lives here.
-import { layout, heroCells } from "./draw.js?v=9";
+import { layout, heroCells } from "./draw.js?v=10";
 
 const $ = (id) => document.getElementById(id);
 const MODE = {
@@ -46,12 +46,12 @@ const RULES = [
     return [`Drawing of “${letter}”`, `${s.readable ? "Clear enough to tell apart." : "Not clear enough to tell apart."} Shape match ${s.r.toFixed(2)} (1.00 is perfect). Its own shape ranks ${s.rank} of 31. Click to replay.`];
   }],
   ["[data-m]", (el) => ({
-    data: ["The recordings", "Public data from Willett and colleagues, one session. Each sensor counts spikes crossing a threshold, in 10 ms steps."],
-    prep: ["Preparing the signal", "Gaussian smoothing (30 ms) and 100 ms averages for naming; 40 ms smoothing sampled every 20 ms for drawing. Scaling is set from training data only."],
-    break: ["Simulated damage", "Each random order is nested: the sensors lost at 25% are also lost at 50%, and so on. All three situations get the same losses."],
-    three: ["The three decoders", "Unaware: broken sensors read zero. Told: they are held at their usual average. Relearned: the model is fitted again on the working sensors."],
-    name: ["Naming test", "Ridge regression on 837 single attempts, 9-fold cross-validation. The penalty is chosen inside the training data. Guessing would score about 3%."],
-    draw: ["Drawing test", "Ridge regression predicts pen speed from the average of 27 attempts, leaving one letter out. Readable: own shape in the top 3 of 31, with correlation of at least 0.60."],
+    data: ["The recordings", "T5 tried to write 31 characters, 27 times each. Public data from Willett and colleagues, one session. Each sensor counts spikes crossing a threshold, in 10 ms steps."],
+    prep: ["Preparing the signal", "We keep the 1.5 seconds after he is told to write. Gaussian smoothing (30 ms) and 100 ms averages for naming; 40 ms smoothing sampled every 20 ms for drawing. Scaling is set from training data only."],
+    break: ["Simulated damage", "We switch off 25% to 95% of the sensors in software. Each random order is nested: the sensors lost at 25% are also lost at 50%, and so on. All three situations get the same losses."],
+    three: ["The three decoders", "Unaware, told, or relearned. Unaware: broken sensors read zero. Told: they are held at their usual average. Relearned: the model is fitted again on the working sensors."],
+    name: ["Naming test", "It names single attempts it did not learn from. Ridge regression on 837 single attempts, 9-fold cross-validation. The penalty is chosen inside the training data. Guessing would score about 3%."],
+    draw: ["Drawing test", "Each letter is drawn by software that never saw it. Ridge regression predicts pen speed from the average of 27 attempts, leaving one letter out. Readable: own shape in the top 3 of 31, with correlation of at least 0.60."],
   })[el.dataset.m]],
   ["[data-pin]", (el) => ({
     implant: ["Connectors on his head", "Small sockets fixed to the skull. Wires run from them to the two sensor arrays in the surface of his brain."],
@@ -87,12 +87,11 @@ const RULES = [
     const s = c.data.states[el.dataset.c].levels[c.state.loss][c.state.mode].stroke;
     return [`Letter “${el.dataset.c}”`, `${s.readable ? "Readable" : "Not readable"}. Shape match ${s.r.toFixed(2)}, ranked ${s.rank} of 31. Click to open it.`];
   }],
-  ["#count", () => ["Readable letters", "Readable means the drawing is closer to its own shape than to most others. The top number is for the one set of broken sensors shown here."]],
+  ["#count", () => ["Readable letters", "Across 30 random sets of broken sensors, the middle value is in the Results notes. Readable means the drawing is closer to its own shape than to most others. The top number is for the one set of broken sensors shown here."]],
   ["#plot", () => ["How to read the chart", "Left to right, more sensors break. Higher lines mean more letters guessed correctly. Shaded bands show how much results vary."]],
   ["#dropbtn", () => ["Another defence", "Software can also be trained from the start to expect random sensor failures."]],
   ["#notes summary", () => ["More detail", "Click to open or close."]],
   ["#rail button", (el) => [el.getAttribute("aria-label"), STEPTIP[[...el.parentNode.children].indexOf(el)]]],
-  ["#stepno", () => ["Where you are", "Ten short steps. Use the arrow keys, the bottom buttons or the bar at the top."]],
   [".name", () => ["Scrawl", "Go back to the start."]],
 ];
 
