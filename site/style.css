@@ -206,3 +206,53 @@ h2.plain::after { display: none; }
 .uses b { display: block; color: var(--text); }
 .caveat { text-align: center; color: var(--muted); font-size: .9rem; }
 @media (max-width: 900px) { #impact { overflow: visible; } .facts, .uses { grid-template-columns: 1fr; } #rail { gap: .2rem; } #rail button { min-width: 1.2rem; } }
+
+/* method and impact: a graphic carries each card */
+.art { flex: 1; min-height: 0; margin: .4rem 0; }
+.art svg { display: block; width: 100%; height: 100%; }
+.art text { fill: var(--muted); font: 10px Atkinson, sans-serif; }
+.art text.big { fill: var(--text); font: 700 13px Bricolage, sans-serif; }
+#method, #impact { justify-content: flex-start; }
+#flow { flex: 1; min-height: 0; grid-auto-rows: minmax(0, 1fr); gap: .8rem 1.5rem; }
+#flow li { position: relative; display: flex; flex-direction: column; min-height: 0; padding: .7rem .9rem; animation: rise-in .5s ease backwards; transition: border-color .2s, transform .2s; }
+#flow li:hover { transform: translateY(-3px); }
+#flow li:not(:nth-child(3n))::after { content: ""; position: absolute; right: -1.15rem; top: 50%; width: .55rem; height: .55rem; border: solid var(--signal); border-width: 2px 2px 0 0; transform: translateY(-50%) rotate(45deg); }
+#flow .num { font-size: 1.45rem; margin: 0; }
+#flow p:last-child { font-size: .85rem; line-height: 1.35; }
+.facts { flex: 1; min-height: 0; }
+.facts li { --c: var(--signal); border-top: 3px solid var(--c); min-height: 0; animation: rise-in .5s ease backwards; }
+.facts li:nth-child(3) { --c: var(--broken); }
+.facts .num { font-size: clamp(2.4rem, 7vh, 3.8rem); line-height: 1; color: var(--c); }
+.facts p { font-size: .9rem; line-height: 1.35; }
+.facts .note { font-size: .75rem; margin-bottom: .4rem; }
+.uses li { display: grid; grid-template-columns: auto 1fr; column-gap: .7rem; border: 1px solid var(--line); border-radius: 10px; background: #141d2c; padding: .7rem .9rem; font-size: .88rem; animation: rise-in .5s .5s ease backwards; }
+.uses i { grid-row: span 2; width: 2.4rem; height: 2.4rem; align-self: center; }
+.uses i svg { width: 100%; height: 100%; }
+li:nth-child(2) { animation-delay: .08s; } li:nth-child(3) { animation-delay: .16s; }
+#flow li:nth-child(4) { animation-delay: .24s; } #flow li:nth-child(5) { animation-delay: .32s; } #flow li:nth-child(6) { animation-delay: .4s; }
+/* every animation ends on the finished picture, so reduced motion just shows it */
+.fade { animation: fade .4s ease backwards; }
+.pop { animation: pop .35s ease backwards; transform-box: fill-box; }
+.die { animation: fade .25s ease backwards; }
+.draw { stroke-dasharray: 1; animation: pen 1.6s .3s ease backwards; }
+.draw.loop { animation: pen-loop 3.2s ease infinite; }
+.wipe { animation: wide 1s ease backwards; transform-box: fill-box; transform-origin: left; }
+.rise { animation: tall .8s ease backwards; transform-box: fill-box; transform-origin: bottom; }
+.grow { animation: wide .8s ease backwards; transform-box: fill-box; transform-origin: left; }
+@keyframes rise-in { from { opacity: 0; translate: 0 14px; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; translate: 0 -4px; } }
+@keyframes pen { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes pen-loop { 0% { stroke-dashoffset: 1; } 55%, 100% { stroke-dashoffset: 0; } }
+@keyframes wide { from { transform: scaleX(0); } }
+@keyframes tall { from { transform: scaleY(0); } }
+@media (max-height: 820px) and (min-width: 901px) {
+  [data-step="method"] .say, [data-step="impact"] .say { min-height: 0; }
+  #honest { font-size: .78rem; padding-top: .4rem; }
+  #impact { gap: .5rem; }
+}
+@media (max-width: 900px) {
+  #flow, .facts { flex: none; grid-auto-rows: auto; }
+  #flow li::after { display: none; }
+  .art { flex: none; height: 7rem; }
+}

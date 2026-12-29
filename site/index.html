@@ -7,8 +7,8 @@
 <title>Scrawl: losing electrodes in a brain implant</title>
 <meta name="description" content="Watch a brain implant read handwriting, break it, and see how much software can get back.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f1622'/%3E%3Cpath d='M23 9C17 4 7 8 7 17s10 12 17 6' fill='none' stroke='%236cb4f5' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=8">
-<script type="module" src="app.js?v=8"></script>
+<link rel="stylesheet" href="style.css?v=9">
+<script type="module" src="app.js?v=9"></script>
 </head>
 <body data-step="intro">
 <header>
@@ -107,31 +107,37 @@
     <ol id="flow">
       <li data-m="data" tabindex="0">
         <h2>Record</h2>
+        <div class="art" data-art="data"></div>
         <p class="num">837<span>attempts</span></p>
         <p>T5 tried to write 31 characters, 27 times each, while 192 sensors listened.</p>
       </li>
       <li data-m="prep" tabindex="0">
         <h2>Prepare</h2>
+        <div class="art" data-art="prep"></div>
         <p class="num">1.5<span>seconds</span></p>
         <p>We keep the signal just after he is told to write, and smooth out the jitter.</p>
       </li>
       <li data-m="break" tabindex="0">
         <h2>Break</h2>
+        <div class="art" data-art="break"></div>
         <p class="num">30<span>random trials</span></p>
         <p>We switch off 25% to 95% of the sensors in software, in 30 different random orders.</p>
       </li>
       <li data-m="three" tabindex="0">
         <h2>Compare</h2>
+        <div class="art" data-art="three"></div>
         <p class="num">3<span>situations</span></p>
         <p>Software unaware, software told which sensors broke, and software that relearned.</p>
       </li>
       <li data-m="name" tabindex="0">
         <h2>Guess the letter</h2>
+        <div class="art" data-art="name"></div>
         <p class="num">9<span>rounds</span></p>
         <p>The software names single attempts it did not learn from.</p>
       </li>
       <li data-m="draw" tabindex="0">
         <h2>Draw the letter</h2>
+        <div class="art" data-art="draw"></div>
         <p class="num">26<span>letters</span></p>
         <p>Each is drawn by software that never saw that letter while learning.</p>
       </li>
@@ -147,18 +153,24 @@
     <ul class="facts">
       <li>
         <h3>Who it is for</h3>
+        <div class="art" data-art="people"></div>
+        <p class="note">Each figure is 1 million people</p>
         <p class="num">15 million+<span>people</span></p>
         <p>live with spinal cord injury worldwide. Not all of them are paralysed.</p>
         <p class="src"><a href="https://www.who.int/news-room/fact-sheets/detail/spinal-cord-injury" target="_blank" rel="noopener">World Health Organization, 2024</a></p>
       </li>
       <li>
         <h3>Sensors go quiet</h3>
+        <div class="art" data-art="quiet"></div>
+        <p class="note">Each block is 1 in 100</p>
         <p class="num">36%<span>of electrodes</span></p>
         <p>picked up spikes on average across 14 people with implants, falling slowly over the years.</p>
         <p class="src"><a href="https://doi.org/10.1038/s41591-026-04530-3" target="_blank" rel="noopener">Hahn and colleagues, 2026</a></p>
       </li>
       <li>
         <h3>It has happened</h3>
+        <div class="art" data-art="loose"></div>
+        <p class="note">Red: estimated loose</p>
         <p class="num">85%<span>of threads</span></p>
         <p>were estimated to have come loose in Neuralink’s first recipient, a different kind of implant. The recipient said a software update fixed the performance problems.</p>
         <p class="src"><a href="https://www.popsci.com/health/neuralink-wire-detachment/" target="_blank" rel="noopener">Popular Science news report, 2024</a></p>
@@ -166,9 +178,9 @@
     </ul>
     <h2 class="plain">What this could change</h2>
     <ul class="uses">
-      <li><b>A quick first fix.</b> Spot the broken sensors and ignore them, before asking the user to practise again.</li>
-      <li><b>Fairer testing.</b> Researchers can check how far that fix gets before crediting relearning.</li>
-      <li><b>Teaching.</b> Students can remove part of a group of brain signals and see what survives.</li>
+      <li><i data-icon="fix"></i><b>A quick first fix.</b> Spot the broken sensors and ignore them, before asking the user to practise again.</li>
+      <li><i data-icon="fair"></i><b>Fairer testing.</b> Researchers can check how far that fix gets before crediting relearning.</li>
+      <li><i data-icon="teach"></i><b>Teaching.</b> Students can remove part of a group of brain signals and see what survives.</li>
     </ul>
     <p class="caveat">Not shown yet: that this holds in live use, or in more than one person.</p>
   </section>
