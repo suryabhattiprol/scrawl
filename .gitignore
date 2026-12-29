@@ -15,3 +15,4 @@ __pycache__/
 *.wav
 .DS_Store
 .auton/
+video/
